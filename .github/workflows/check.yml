@@ -123,3 +123,28 @@ jobs:
           docker exec benchledger-ci node scripts/benchledger-backup.mjs --help
       - if: ${{ always() }}
         run: docker rm -f benchledger-ci || true
+
+  # Keep the required "test" check stable while its actual jobs run in parallel.
+  test:
+    name: test
+    if: ${{ always() }}
+    needs: [static, unit, e2e, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: require every test job to pass
+        shell: bash
+        env:
+          STATIC_RESULT: ${{ needs.static.result }}
+          UNIT_RESULT: ${{ needs.unit.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
+        run: |
+          for job in STATIC UNIT E2E DOCKER; do
+            key="${job}_RESULT"
+            result="${!key:-missing}"
+            if [[ "$result" != success ]]; then
+              printf '%s: %s\n' "$job" "$result" >&2
+              exit 1
+            fi
+          done
