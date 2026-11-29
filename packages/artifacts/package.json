@@ -24,9 +24,9 @@
     "occt-import-js": "0.0.23",
     "polygon-clipping": "0.15.7",
     "sharp": "0.35.5",
-    "three": "0.186.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "@types/three": "0.186.0"
+    "@types/three": "0.187.0"
   }
 }
