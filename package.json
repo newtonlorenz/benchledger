@@ -34,14 +34,17 @@
   },
   "overrides": {
     "@expo/fingerprint": {
-      "glob": "^14.0.4",
-      "minimatch": "^11.0.8"
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.10"
     },
     "query-string": "9.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "test-exclude": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
+    },
+    "glob@14": {
+      "minimatch": "^11.0.10"
     }
   },
   "devDependencies": {
