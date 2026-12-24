@@ -5,9 +5,9 @@ import { ChevronRight, Trash2 } from "lucide-react";
 import type { ItemBrief, Need, OpInput, ProjectDetail } from "@benchledger/core/contract";
 import { useAct, useOp } from "../../api/hooks.js";
 import { Button, Dialog, TextArea, TextField, Toggle, say } from "../../kit/index.js";
-import { Offers, draftOf, offersAreFine, offersFrom } from "./parts-offers.js";
+import { Offers, draftOf, offersAreFine, offersFrom, packsIn } from "./parts-offers.js";
 import { Alternatives, StockPicker } from "./parts-picker.js";
-import { normalUnit, readAmount } from "../../flows/stock-units.js";
+import { convert, normalUnit, readAmount } from "../../flows/stock-units.js";
 import css from "./parts-edit.module.css";
 
 type Line = NonNullable<OpInput<"save_project">["parts"]>[number];
@@ -28,17 +28,26 @@ export function EditPart({ project, need, onClose }: { project: ProjectDetail; n
   const [decided, setDecided] = useState(need.decided ?? "");
   const [note, setNote] = useState(need.note ?? "");
   const [offers, setOffers] = useState(() => need.offers.map(draftOf));
+  const [packUnit, setPackUnit] = useState(need.unit);
   const settings = useOp("get_settings", {});
-  const save = useAct("save_project", { said: ({ needs }) => `Saved ${needs[0]?.name ?? name}`, onDone: onClose });
+  const save = useAct("save_project", { said: ({ needs, notes }) => `Saved ${needs[0]?.name ?? name}${notes.length ? `. ${notes.join(" ")}` : ""}`, onDone: onClose });
   const remove = useAct("remove", { said: ({ summary }) => summary, onDone: onClose });
 
   const amount = readAmount(quantity, unit);
-  const fine = name.trim() !== "" && amount !== null && offersAreFine(offers);
+  const fine = name.trim() !== "" && amount !== null && offersAreFine(offers, packUnit);
+  /** What a pack holds is the same in any unit. On the way from "g" to "kg" the field may say anything. */
+  const typeUnit = (text: string): void => {
+    setUnit(text);
+    const next = normalUnit(text);
+    if (next === packUnit || convert(1, packUnit, next) === null) return;
+    setOffers(packsIn(offers, packUnit, next));
+    setPackUnit(next);
+  };
   const submit = (): void => {
     if (!fine) return;
     const words = (text: string): string | null => text.trim() || null;
-    const now = { name: name.trim(), quantity: amount, unit: normalUnit(unit), spec: words(spec), item: item?.id ?? null, alternatives: alternatives.map((one) => one.id), optional, reusable, undecided: words(undecided), decided: words(decided), note: words(note), offers: offersFrom(offers) };
-    const was: typeof now = { name: before.name, quantity: before.quantity, unit: before.unit, spec: before.spec, item: before.item?.id ?? null, alternatives: before.alternatives.map((one) => one.id), optional: before.optional, reusable: before.reusable, undecided: before.undecided, decided: before.decided, note: before.note, offers: offersFrom(before.offers.map(draftOf)) };
+    const now = { name: name.trim(), quantity: amount, unit: normalUnit(unit), spec: words(spec), item: item?.id ?? null, alternatives: alternatives.map((one) => one.id), optional, reusable, undecided: words(undecided), decided: words(decided), note: words(note), offers: offersFrom(offers, packUnit) };
+    const was: typeof now = { name: before.name, quantity: before.quantity, unit: before.unit, spec: before.spec, item: before.item?.id ?? null, alternatives: before.alternatives.map((one) => one.id), optional: before.optional, reusable: before.reusable, undecided: before.undecided, decided: before.decided, note: before.note, offers: offersFrom(before.offers.map(draftOf), before.unit) };
     const changed = Object.fromEntries(Object.entries(now).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(was[key as keyof typeof was]))) as Partial<Line>;
     if (Object.keys(changed).length === 0) onClose();
     else save.mutate({ project: project.id, parts: [{ id: need.id, ...changed }] });
@@ -58,7 +67,7 @@ export function EditPart({ project, need, onClose }: { project: ProjectDetail; n
       <TextField label="Name" value={name} maxLength={200} problem={name.trim() ? null : "Give it a name"} onChange={(event) => setName(event.target.value)} />
       <div className={css.pair}>
         <TextField label="How many" inputMode="decimal" value={quantity} problem={amount === null ? "Not a number" : null} onChange={(event) => setQuantity(event.target.value)} />
-        <TextField label="Unit" value={unit} maxLength={24} list="part-units" onChange={(event) => setUnit(event.target.value)} />
+        <TextField label="Unit" value={unit} maxLength={24} list="part-units" onChange={(event) => typeUnit(event.target.value)} />
         <datalist id="part-units">{UNITS.map((one) => <option key={one} value={one} />)}</datalist>
       </div>
       {(before.undecided || before.decided) && <TextArea label={before.undecided ?? "Decided"} placeholder="Your answer" value={decided} rows={1} onChange={(event) => setDecided(event.target.value)} />}
@@ -74,7 +83,7 @@ export function EditPart({ project, need, onClose }: { project: ProjectDetail; n
           <Alternatives items={alternatives} without={item?.id} suggest={name} onChange={setAlternatives} />
         </More>
         <More title="Where to buy it" about={offers.length ? say.plural(offers.length, "shop") : null}>
-          <Offers offers={offers} currency={settings.data?.currency ?? ""} onChange={setOffers} />
+          <Offers offers={offers} unit={packUnit} currency={settings.data?.currency ?? ""} onChange={setOffers} />
         </More>
         <More title="Note" about={before.note ? "1 note" : null}>
           <TextArea label="Note" hideLabel value={note} rows={2} onChange={(event) => setNote(event.target.value)} />

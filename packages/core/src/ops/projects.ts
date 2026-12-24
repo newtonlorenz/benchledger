@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { BenchError } from "../contract/index.js";
 import type { CheckInput, Need, NeedInput, Offer, OpParsed, OfferInput, StepInput, TaskInput } from "../contract/index.js";
 import { changeStock } from "../rules/stock.js";
-import { convert, normalUnit, say } from "../rules/units.js";
+import { convert, normalUnit, say, unitWord } from "../rules/units.js";
 import { sameNameKey, slugify } from "../rules/words.js";
 import type { Store, Tx } from "../store/store.js";
 import type { CheckRow, NeedRow, ProjectRow, StepRow, TableName, TaskRow, VersionRow } from "../store/tables.js";
@@ -190,11 +190,13 @@ export function saveNeeds(tx: Tx, projectId: string, inputs: readonly z.output<t
     // A decision answers the open question, and a new question makes the old decision void.
     const undecided = input.undecided === undefined && input.decided ? null : input.undecided;
     const decided = input.decided === undefined && input.undecided ? null : input.decided;
+    const changed = row !== undefined && unit !== undefined && unit !== row.unit;
     const saved = row
       ? tx.update("needs", row.id, {
           name: renamed(input, input.name), quantity: input.quantity, unit, spec: input.spec, itemId, alternativeIds, optional: input.optional, reusable: input.reusable, make: input.make,
           // The same real amount stays reserved. What the new unit cannot say is let go.
-          setAside: input.setAside ?? (unit === undefined || unit === row.unit ? undefined : (convert(row.setAside, row.unit, unit) ?? 0)), undecided, decided, offers, note: input.note, position: input.position ?? (replace ? end : undefined)
+          setAside: input.setAside ?? (changed ? (convert(row.setAside, row.unit, unit) ?? 0) : undefined), undecided, decided,
+          offers: offers ?? (changed ? row.offers.map((offer) => offerIn(unit, offer, row, notes)) : undefined), note: input.note, position: input.position ?? (replace ? end : undefined)
         })
       : tx.insert("needs", {
           projectId, name: input.name!, quantity: input.quantity ?? 1, unit: unit ?? (input.quantity === undefined ? "pcs" : (tx.get("items", itemId)?.unit ?? "pcs")),
@@ -211,6 +213,15 @@ export function saveNeeds(tx: Tx, projectId: string, inputs: readonly z.output<t
   }
   if (replace) for (const row of existing) if (!touched.some((line) => line.id === row.id) && tx.get("needs", row.id)) tx.remove("needs", row.id);
   return touched;
+}
+
+/** The same pack in the unit a part has now. A price for something the new unit cannot say is not known any more. */
+function offerIn(unit: string, offer: Offer, need: NeedRow, notes: string[]): Offer {
+  if (offer.price === null && offer.packSize === 1) return offer;
+  const packSize = convert(offer.packSize, need.unit, unit);
+  if (packSize) return { ...offer, packSize };
+  if (offer.price !== null) notes.push(`The price at ${offer.supplier} was for ${say(offer.packSize, need.unit)} of ${need.name}, so it was taken off. The list is in ${unitWord(2, unit)} now.`);
+  return { ...offer, price: null, packSize: 1 };
 }
 
 function toOffer(tx: Tx, input: z.output<typeof OfferInput>, index: number): Offer {

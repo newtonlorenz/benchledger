@@ -337,6 +337,28 @@ describe("a project's parts list", () => {
     expect(Object.keys((input as { parts: object[] }).parts[0]!).sort()).toEqual(["id", "item", "offers", "optional", "quantity"]);
   });
 
+  it("shows what a pack holds in the new unit, and says when a price means nothing in it", async () => {
+    const offers = [{ supplier: "Filament shop", price: 20, currency: "EUR", packSize: 1000 }, { supplier: "Other shop", price: 1, currency: "EUR", packSize: 50 }];
+    const { ai, user } = await openApp("/projects/reel/parts", { seed: (run) => run("save_project", { name: "Reel", parts: [{ name: "PETG", quantity: 2000, unit: "g", offers }] }) });
+    const edit = async (unit: string, quantity: string) => {
+      await user.click(await screen.findByRole("link", { name: "PETG" }));
+      const dialog = await screen.findByRole("dialog", { name: "PETG" });
+      for (const [label, text] of [["Unit", unit], ["How many", quantity]] as const) {
+        await user.clear(within(dialog).getByLabelText(label));
+        await user.type(within(dialog).getByLabelText(label), text);
+      }
+      const packs = within(dialog).getAllByLabelText<HTMLInputElement>("In a pack").map((field) => field.value);
+      await user.click(within(dialog).getByRole("button", { name: "Save" }));
+      return packs;
+    };
+    const saved = async () => (await ai("get_project", { project: "Reel" })).needs[0]!.offers.map(({ price, packSize }) => [price, packSize]);
+    expect(await edit("kg", "2")).toEqual(["", "0.05"]);
+    await waitFor(async () => expect(await saved()).toEqual([[20, 1], [1, 0.05]]));
+    expect(await edit("mm", "5")).toEqual(["", "0.05"]);
+    expect(await screen.findByText(/^Saved PETG\. The price at Filament shop was for 1 kg of PETG, so it was taken off\. The list is in mm now\. The price at Other shop/u)).toBeTruthy();
+    expect(await saved()).toEqual([[null, 1], [null, 1]]);
+  });
+
   it("adds something that could be used instead, and a shop from its link alone", async () => {
     const { ai, user } = await openApp("/projects/lamp/parts", { seed: workshop });
     await user.click(await screen.findByRole("link", { name: "Heat shrink" }));

@@ -239,6 +239,23 @@ describe("finishing a project", () => {
     expect((await ai("get_item", { item: "PETG" })).item.quantity).toBe(2800);
   });
 
+  it("keeps what a pack holds when a part gets another unit", async () => {
+    const { ai } = await workshop();
+    const offers = [{ supplier: "Filament shop", price: 20, packSize: 1000 }, { supplier: "By the gram", price: 0.05 }, { supplier: "No price yet" }];
+    await ai("save_project", { name: "Lamp", parts: [{ name: "PETG", quantity: 2000, unit: "g", offers }] });
+    const save = async (part: object) => {
+      const { needs: [need], notes } = await ai("save_project", { project: "Lamp", parts: [{ id: "L-1", ...part }] });
+      return { offers: need!.offers.map(({ price, packSize }) => [price, packSize]), notes };
+    };
+    expect(await save({ quantity: 2, unit: "kg" })).toEqual({ offers: [[20, 1], [0.05, 0.001], [null, 1]], notes: [] });
+    // Nobody can say how many rolls a kilo is, so those prices say nothing about a roll. The shops are kept.
+    expect(await save({ unit: "roll" })).toEqual({ offers: [[null, 1], [null, 1], [null, 1]], notes: [
+      "The price at Filament shop was for 1 kg of PETG, so it was taken off. The list is in rolls now.", "The price at By the gram was for 1 g of PETG, so it was taken off. The list is in rolls now."
+    ] });
+    // Prices that come along are for the new unit.
+    expect((await save({ unit: "g", offers: [{ supplier: "Filament shop", price: 20, packSize: 750 }] })).offers).toEqual([[20, 750]]);
+  });
+
   it("lets go of what cannot be said in the new unit, unless the new amount comes along", async () => {
     const { ai } = await workshop();
     await ai("save_stock", { items: [{ name: "Chain link", count: 20 }] });
