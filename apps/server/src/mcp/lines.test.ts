@@ -70,7 +70,8 @@ describe("projects", () => {
     expect(line).toContain("optional");
     expect(line).toContain("4 pcs set aside");
     expect(line).toContain("2 offers: Other shop 12.00 EUR for 50, seen 20 Dec, https://shop.example/a (chosen); Example Parts 12.00 EUR for 50, seen 20 Dec, https://shop.example/a");
-    expect(needLine({ ...need, reusable: true, state: "ordered" }, NOW)).toMatch(/: on order .*tool, not used up/u);
+    expect(needLine({ ...need, reusable: true, quantity: 1, state: "ordered" }, NOW)).toMatch(/: on order .*tool, not used up/u);
+    expect(needLine({ ...need, reusable: true, state: "buy", short: 6 }, NOW)).toMatch(/: 6 pcs, TO BUY .*tool, not used up/u);
   });
 
   it("says what was chosen for a part, and what in stock may be the same", () => {

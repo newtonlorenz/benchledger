@@ -105,6 +105,6 @@ export function haveEnough(need: Need): StockLine {
   if (!item) return need.reusable ? newItem(need) : { ...newItem(need), estimate: need.quantity };
   if (item.quantity === null) return item.unit === need.unit || need.reusable ? { item: item.id, estimate: need.quantity } : { item: item.id, level: "plenty" };
   if (item.unit !== need.unit && !need.reusable) return need.short > 0 ? { item: item.id, add: need.short, unit: need.unit } : { item: item.id, estimate: item.quantity };
-  const elsewhere = Math.max(0, item.quantity - (item.available ?? item.quantity) - need.setAside);
+  const elsewhere = need.reusable ? 0 : Math.max(0, item.quantity - (item.available ?? item.quantity) - need.setAside);
   return { item: item.id, estimate: Math.max(item.quantity + need.short, need.quantity + elsewhere) };
 }

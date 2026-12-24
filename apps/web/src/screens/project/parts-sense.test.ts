@@ -110,6 +110,10 @@ describe("I have it", () => {
     expect(haveEnough(need({ unit: "m", item: item({ quantity: 400, unit: "g" }) }))).toEqual({ item: "I-1", estimate: 400 });
   });
 
+  it("has the clamps that were missing, whoever else needs them", () => {
+    expect(haveEnough(need({ reusable: true, quantity: 4, short: 3, item: item({ quantity: 1, available: 0 }) }))).toEqual({ item: "I-1", estimate: 4 });
+  });
+
   it("makes a new item of the right kind when there is none", () => {
     expect(haveEnough(need({ spec: "M3x12" }))).toEqual({ name: "Screw", kind: "part", unit: "pcs", notes: "M3x12", estimate: 8 });
     expect(haveEnough(need({ name: "Hex driver", reusable: true }))).toEqual({ name: "Hex driver", kind: "tool" });

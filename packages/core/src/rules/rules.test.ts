@@ -137,7 +137,7 @@ describe("readiness", () => {
     archivedAt: null, ...over
   });
   const judge = (needs: NeedRow[], items: ItemRow[], over: Partial<Shelf> = {}) => {
-    const shelf: Shelf = { item: (id) => items.find((row) => row.id === id), heldElsewhere: () => 0, usedHere: () => 0, usedBefore: () => null, incoming: () => 0, incomingFor: () => 0, ...over };
+    const shelf: Shelf = { item: (id) => items.find((row) => row.id === id), heldElsewhere: () => 0, usedHere: () => 0, usedBefore: () => null, incoming: () => 0, incomingFor: () => 0, incomingToLend: () => 0, ...over };
     const result = judgeNeeds(needs, shelf);
     return needs.map((row) => result.get(row.id)!);
   };
@@ -188,9 +188,21 @@ describe("readiness", () => {
   });
 
   it("has nothing left to find for a finished project", () => {
-    const shelf: Shelf = { item: () => undefined, heldElsewhere: () => 0, usedHere: () => 0, usedBefore: () => null, incoming: () => 0, incomingFor: () => 0 };
+    const shelf: Shelf = { item: () => undefined, heldElsewhere: () => 0, usedHere: () => 0, usedBefore: () => null, incoming: () => 0, incomingFor: () => 0, incomingToLend: () => 0 };
     const judged = judgeNeeds([need({ itemId: null }), need({ id: "L-2", undecided: "Brass or steel?" })], shelf, true);
     expect([judged.get("L-1")!.state, judged.get("L-2")!.state]).toEqual(["have", "decide"]);
+  });
+
+  it("asks for as many of a tool as the list says, and lends them to everybody", () => {
+    const clamps = need({ name: "Clamp", reusable: true, quantity: 4 });
+    expect(judge([clamps], [item({ quantity: 1 })])[0]).toMatchObject({ state: "buy", short: 3, because: "Only 1 pc in the workshop" });
+    // Nobody uses them up, so it does not matter who else needs them, or that they are on the list twice.
+    expect(judge([clamps, need({ ...clamps, id: "L-2" })], [item({ quantity: 4 })], { heldElsewhere: () => 4 }).map(({ state }) => state)).toEqual(["have", "have"]);
+    // What comes for another project serves this one as well.
+    expect(judge([clamps, need({ ...clamps, id: "L-2" })], [item({ quantity: 1 })], { incomingToLend: () => 3 })).toMatchObject([{ state: "ordered", short: 0, because: "1 of 4, the others are on their way" }, { state: "ordered", short: 0 }]);
+    expect(judge([clamps], [item({ quantity: 1 })], { incomingToLend: () => 1, incomingFor: () => 1 })[0]).toMatchObject({ state: "buy", short: 1 });
+    // One set holds many keys, and nobody can say how many of them are meant.
+    expect(judge([clamps], [item({ quantity: 1, unit: "set" })])[0]!.state).toBe("have");
   });
 
   it("converts units, accepts levels and tools, and offers substitutes", () => {

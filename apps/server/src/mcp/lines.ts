@@ -131,7 +131,7 @@ export const mayBe = (item: ItemBrief, now: Date): string => `MAY BE IN STOCK, a
 export function needLine(need: Need, now: Date): string {
   const missing = need.state !== "have" && need.state !== "ordered";
   return join([
-    `${called(need)}: ${need.reusable ? "" : `${amount(need.quantity, need.unit)}, `}${NEED_WORDS[need.state]}${need.short > 0 && need.short !== need.quantity ? ` ${amount(need.short, need.unit)}` : ""}`,
+    `${called(need)}: ${need.reusable && need.quantity === 1 ? "" : `${amount(need.quantity, need.unit)}, `}${NEED_WORDS[need.state]}${need.short > 0 && need.short !== need.quantity ? ` ${amount(need.short, need.unit)}` : ""}`,
     clip(need.because, 200),
     need.decided && `decided: ${clip(need.decided, 200)}`,
     need.spec && clip(need.spec, 200),

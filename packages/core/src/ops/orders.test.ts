@@ -33,6 +33,48 @@ describe("shopping", () => {
   });
 });
 
+it("buys a tool once for everybody who needs it", async () => {
+  const { ai, me } = await workshop();
+  await ai("save_stock", { items: [{ name: "Bar clamp", kind: "tool", count: 1 }] });
+  const parts = (quantity: number, optional = false) => [{ name: "Bar clamp", item: "Bar clamp", quantity, reusable: true, optional }];
+  await ai("save_project", { name: "Maybe", stage: "source", parts: parts(9, true) });
+  await ai("save_project", { name: "Tray", stage: "source", parts: parts(4) });
+  await ai("save_project", { name: "Shelf", stage: "source", parts: parts(6) });
+  await ai("save_project", { name: "Box", stage: "source", parts: parts(2) });
+  const list = async () => (await ai("get_shopping", {})).toBuy.map((line) => [line.projectName, line.quantity]);
+  // Six are needed at the most, and one is here.
+  expect(await list()).toEqual([["Tray", 3], ["Shelf", 2]]);
+  await me("save_order", { supplier: "Shop", lines: [{ need: "L-2", quantity: 3 }] });
+  expect(await list()).toEqual([["Shelf", 2]]);
+  expect((await ai("get_project", { project: "Box" })).needs[0]).toMatchObject({ state: "ordered", because: "1 of 2, the other is on its way" });
+  await me("save_order", { order: "O-1", status: "arrived" });
+  expect((await ai("get_project", { project: "Tray" })).needs[0]).toMatchObject({ state: "have", setAside: 0 });
+  expect(await list()).toEqual([["Shelf", 2]]);
+});
+
+it("buys a tool once for everybody while nobody has one yet", async () => {
+  const { ai, me } = await workshop();
+  const parts = [{ name: "Hex key", spec: "2.5 mm", reusable: true }, { name: "Hex key 3", spec: "3 mm", reusable: true }];
+  await ai("save_project", { name: "Tray", stage: "source", parts: [parts[0]!] });
+  await ai("save_project", { name: "Shelf", stage: "source", parts });
+  const list = async () => (await ai("get_shopping", {})).toBuy.map((line) => [line.projectName, line.name]);
+  expect(await list()).toEqual([["Tray", "Hex key"], ["Shelf", "Hex key 3"]]);
+  await me("save_order", { supplier: "Shop", lines: [{ need: "L-1", quantity: 1 }] });
+  expect(await list()).toEqual([["Shelf", "Hex key 3"]]);
+  expect((await ai("get_project", { project: "Shelf" })).needs.map((need) => need.state)).toEqual(["ordered", "buy"]);
+  await me("save_order", { order: "O-1", status: "arrived" });
+  expect((await ai("get_project", { project: "Shelf" })).needs.map((need) => need.state)).toEqual(["have", "buy"]);
+});
+
+it("does not lend what another project uses up", async () => {
+  const { ai } = await workshop();
+  await ai("save_stock", { items: [{ name: "Drill bit", count: 0 }] });
+  await ai("save_project", { name: "Tray", stage: "source", parts: [{ name: "Drill bit", item: "Drill bit", quantity: 2 }] });
+  await ai("save_project", { name: "Shelf", stage: "source", parts: [{ name: "Drill bit", item: "Drill bit", quantity: 1, reusable: true }] });
+  await ai("save_order", { supplier: "Shop", lines: [{ need: "L-1", quantity: 2 }] });
+  expect((await ai("get_project", { project: "Shelf" })).needs[0]).toMatchObject({ state: "buy", short: 1 });
+});
+
 describe("save_order", () => {
   it("goes from ordered to the shelf and holds the parts for the project", async () => {
     const { ai, me } = await lamp();

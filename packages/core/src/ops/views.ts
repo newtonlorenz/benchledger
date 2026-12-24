@@ -9,6 +9,7 @@ import type { Readiness, Shelf } from "../rules/readiness.js";
 import { standing, stockStatus } from "../rules/stock.js";
 import { minutesOf } from "../rules/time.js";
 import { convert, tidy } from "../rules/units.js";
+import { sameNameKey } from "../rules/words.js";
 import { NEWEST_FIRST } from "../store/store.js";
 import type { Store } from "../store/store.js";
 import { guessAmong } from "./resolve.js";
@@ -206,7 +207,13 @@ export class Views {
     incomingFor: (needId) => {
       const need = this.store.get("needs", needId);
       return need ? this.arriving().reduce((sum, line) => (line.needId === needId ? sum + (convert(line.quantity, line.unit, need.unit) ?? 0) : sum), 0) : 0;
-    }
+    },
+    incomingToLend: (need) => this.arriving().reduce((sum, line) => {
+      const other = this.store.get("needs", line.needId);
+      if (line.needId === need.id || other?.reusable === false) return sum;
+      const same = line.itemId ? [need.itemId, ...need.alternativeIds].includes(line.itemId) : other !== undefined && toolKey(other) === toolKey(need);
+      return same ? sum + (convert(line.quantity, line.unit, need.unit) ?? 0) : sum;
+    }, 0)
   };
 
   // ------------------------------------------------------------ stock
@@ -527,6 +534,9 @@ export class Views {
 
 /** Some of it is here, as far as anybody knows. */
 const isThere = (item: ItemRow): boolean => (item.quantity === null ? item.level !== "out" : item.quantity > 0);
+
+/** What makes it the same tool for two projects, while neither has a stock item for it. */
+export const toolKey = (need: NeedRow): string => [need.name, need.spec, need.decided].map((words) => sameNameKey(words ?? "")).join("|");
 
 /** How much of a part has to come from outside. A part nobody is sure about keeps all that was ordered for it. */
 function missingOf(need: NeedRow, found: Readiness | undefined): number {

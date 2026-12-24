@@ -2,17 +2,17 @@
 import { BenchError } from "../contract/index.js";
 import type { Need, OpOutput, ToBuy } from "../contract/index.js";
 import { newClaims, onShelves, withDeliveries } from "../rules/readiness.js";
-import type { Shelf } from "../rules/readiness.js";
+import type { Readiness, Shelf } from "../rules/readiness.js";
 import { convert, tidy } from "../rules/units.js";
 import type { Store } from "../store/store.js";
 import { NEWEST_FIRST, OLDEST_FIRST, activityView } from "../store/store.js";
 import { asCode, tableOf } from "../store/tables.js";
-import type { ItemRow, ProjectRow } from "../store/tables.js";
+import type { ItemRow, NeedRow, ProjectRow } from "../store/tables.js";
 import { list_activity } from "./activity.js";
 import type { Handler } from "./context.js";
 import { resolve } from "./resolve.js";
 import { suggest } from "./shelf.js";
-import { Views, readSettings } from "./views.js";
+import { Views, readSettings, toolKey } from "./views.js";
 
 export { list_activity };
 export { find_stock } from "./finding.js";
@@ -256,9 +256,19 @@ function shortAcross(views: Views, projects: readonly ProjectRow[]): { project: 
   });
   const all = new Map(lists.flatMap(({ found }) => [...found]));
   const taken = new Map<string, number>();
+  const asked = new Map<string, number>();
   return lists.flatMap(({ project, rows, found }) => {
     const alone = new Map(views.needs(project.id, rows).map((need) => [need.id, need.state]));
     const together = withDeliveries(rows, found, { ...shelf, incoming: (itemId) => views.spare(itemId, all) }, taken);
-    return rows.map((row) => ({ project, need: views.need(row, together.get(row.id)!), because: alone.get(row.id) === "buy" ? null : "Enough for this project alone, not for the others too" }));
+    return rows.map((row) => ({ project, need: views.need(row, onceForAll(row, together.get(row.id)!, asked)), because: alone.get(row.id) === "buy" ? null : "Enough for this project alone, not for the others too" }));
   });
+}
+
+/** A tool is bought once, however many projects need it. Each only asks for what the ones before it do not ask for already. */
+function onceForAll(need: NeedRow, verdict: Readiness, asked: Map<string, number>): Readiness {
+  if (!need.reusable || need.optional || verdict.state !== "buy") return verdict;
+  const key = `${verdict.itemId ?? toolKey(need)}/${need.unit}`;
+  const before = asked.get(key) ?? 0;
+  asked.set(key, Math.max(before, verdict.short));
+  return { ...verdict, short: tidy(Math.max(0, verdict.short - before)) };
 }

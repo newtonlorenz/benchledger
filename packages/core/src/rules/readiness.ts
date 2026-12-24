@@ -15,6 +15,8 @@ export interface Shelf {
   incoming(itemId: string): number;
   /** Still to arrive for this exact line, in the line's unit. */
   incomingFor(needId: string): number;
+  /** Still to arrive of this very tool, but ordered for somebody else, in the line's unit. */
+  incomingToLend(need: NeedRow): number;
 }
 
 export interface Readiness {
@@ -59,8 +61,9 @@ export function withDeliveries(needs: readonly NeedRow[], found: ReadonlyMap<str
 }
 
 function deliver(need: NeedRow, verdict: Readiness, shelf: Shelf, taken: Map<string, number>): Readiness {
-  let short = tidy(Math.max(0, verdict.short - shelf.incomingFor(need.id)));
-  for (const id of [need.itemId, ...need.alternativeIds]) {
+  // A tool is not used up, so what comes for one project serves the others as well.
+  let short = tidy(Math.max(0, verdict.short - shelf.incomingFor(need.id) - (need.reusable ? shelf.incomingToLend(need) : 0)));
+  for (const id of need.reusable ? [] : [need.itemId, ...need.alternativeIds]) {
     const item = id ? shelf.item(id) : undefined;
     const wanted = item && short > 0 ? convert(short, need.unit, item.unit) : null;
     if (!item || wanted === null) continue;
@@ -133,7 +136,13 @@ function offerFrom(item: ItemRow, need: NeedRow, shelf: Shelf, claims: Claims): 
     return item.kind === "machine" || item.kind === "tool" ? yes(`In the workshop${place}`) : unsure("Never counted");
   }
 
-  if (need.reusable) return item.quantity > 0 ? yes(`In the workshop${place}`) : no("Not in the workshop");
+  // Lent to one project, a tool is still there for the next, so it does not matter what the others need.
+  if (need.reusable) {
+    if (item.quantity <= 0) return no("Not in the workshop");
+    // Nobody can say how many keys are in a set.
+    if (wanted === null || item.quantity >= wanted) return yes(`In the workshop${place}`);
+    return no(`Only ${say(item.quantity, item.unit)} in the workshop`, convert(tidy(wanted - item.quantity), item.unit, need.unit) ?? need.quantity);
+  }
 
   if (wanted === null) return unsure(`Stock is in ${item.unit}, this list is in ${need.unit}`);
   const elsewhere = shelf.heldElsewhere(item.id, need.projectId);
