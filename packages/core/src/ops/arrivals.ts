@@ -10,6 +10,7 @@ import type { ItemRow, OrderRow } from "../store/tables.js";
 import { guessItem, isThatPart, nameKey } from "./resolve.js";
 import { stockNote } from "./shelf.js";
 import { giveToWaiting, receiveInto } from "./stock.js";
+import { Views } from "./views.js";
 import { list } from "./words.js";
 
 type OrderInput = OpParsed<"save_order">;
@@ -19,13 +20,14 @@ type Received = NonNullable<OrderInput["received"]>[number];
 export function receive(tx: Tx, order: OrderRow, input: OrderInput, everything: boolean, notes: string[]): OrderLine[] {
   const told = totals(order, input.received ?? []);
   const checked = input.checked ?? tx.actor.kind === "person";
+  const views = new Views(tx.store);
   let unseen = false;
   const lines = order.lines.map((line): OrderLine => {
     const total = told.get(line.id)?.quantity ?? (everything && told.size === 0 ? Math.max(line.quantity, line.received) : line.received);
     const more = tidy(total - line.received);
     if (more === 0) return line.received > 0 && (input.checked || (checked && told.has(line.id))) ? { ...line, counted: true } : line;
     if (more > 0 && !checked) unseen = true;
-    const itemId = more > 0 ? bookIn(tx, order, line, more, told.get(line.id)?.location, checked, notes) : takeBack(tx, order, line, -more, notes);
+    const itemId = more > 0 ? bookIn(tx, views, order, line, more, told.get(line.id)?.location, checked, notes) : takeBack(tx, order, line, -more, notes);
     return { ...line, itemId, received: tidy(total), counted: checked };
   });
   if (checked && (input.checked || told.size > 0)) markCounted(tx, order, lines, notes);
@@ -55,7 +57,7 @@ function totals(order: OrderRow, received: readonly Received[]): Map<string, Rec
   return told;
 }
 
-function bookIn(tx: Tx, order: OrderRow, line: OrderLine, amount: number, location: string | undefined, checked: boolean, notes: string[]): string {
+function bookIn(tx: Tx, views: Views, order: OrderRow, line: OrderLine, amount: number, location: string | undefined, checked: boolean, notes: string[]): string {
   const need = tx.get("needs", line.needId);
   const item = shelve(tx, order, line, location, notes);
   const project = tx.get("projects", need?.projectId);
@@ -69,8 +71,10 @@ function bookIn(tx: Tx, order: OrderRow, line: OrderLine, amount: number, locati
   if (need) {
     // What the part was linked to may be gone. What only may be the part is not kept for it, so the person is asked.
     const itemId = tx.get("items", need.itemId)?.id ?? item.id;
-    const held = itemId === item.id ? convert(amount, line.unit, need.unit) : null;
-    tx.update("needs", need.id, { itemId, setAside: held === null || need.reusable || !project || project.archivedAt ? undefined : tidy(Math.min(need.quantity, need.setAside + held)) });
+    const held = itemId === item.id && !need.reusable && project?.archivedAt === null ? convert(amount, line.unit, need.unit) : null;
+    // What is built in already needs none, so the rest of the parcel is for anybody.
+    const setAside = held === null ? undefined : Math.max(need.setAside, Math.min(views.stillToUse({ ...need, itemId }), tidy(need.setAside + held)));
+    tx.update("needs", need.id, { itemId, setAside });
   }
   return item.id;
 }

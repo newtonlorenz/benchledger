@@ -186,6 +186,27 @@ describe("a project's parts list", () => {
     await waitFor(async () => expect((await line(ai, "Shade screws")).setAside).toBe(0));
   });
 
+  it("holds back only what still has to go in", async () => {
+    const { ai, user } = await openApp("/projects/lamp/parts", { seed: async (run) => {
+      await workshop(run);
+      await run("save_stock", { items: [{ item: "Barrel jack", use: 1, project: "Lamp" }] });
+      await run("save_stock", { items: [{ item: "M3x12 screw", use: 3, project: "Lamp" }] });
+      await run("save_project", { project: "Lamp", parts: [{ name: "Plug", item: "Barrel jack" }] });
+    } });
+    // One plug is in already, so there is nothing to hold back.
+    const plug = (await screen.findByRole("link", { name: "Barrel jack" })).closest("li")!;
+    expect(within(plug).getByText("Already used")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reserve all" })).toBeNull();
+    expect(screen.getByText("3 pcs used already, 17 pcs in stock")).toBeTruthy();
+    await pick({ user }, "More for Shade screws", "Reserve for this project");
+    expect(await screen.findByText(/in stock, reserved for Lamp/u)).toBeTruthy();
+    expect(await line(ai, "Shade screws")).toMatchObject({ quantity: 8, used: 3, setAside: 5 });
+    await user.click(screen.getByRole("radio", { name: "Where it is" }));
+    const [screws, jack] = [await screen.findByRole("checkbox", { name: /Shade screws/u }), screen.getByRole("checkbox", { name: /Barrel jack/u })] as HTMLInputElement[];
+    expect([screws!.checked, screws!.disabled, jack!.checked, jack!.disabled]).toEqual([true, false, true, true]);
+    expect(screws!.closest("li")!.textContent).toMatch(/5\spcs$/u);
+  });
+
   it("shows the line itself to somebody who comes by a link, with its answers", async () => {
     await openApp("/projects/lamp/parts/L-7", { seed: workshop });
     const row = (await screen.findByRole("link", { name: "Cable colour" })).closest("li")!;

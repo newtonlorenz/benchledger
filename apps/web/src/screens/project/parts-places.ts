@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Need, ProjectDetail } from "@benchledger/core/contract";
 import { useAct } from "../../api/hooks.js";
-import { isSetAside, itemFor } from "./parts-sense.js";
+import { isSetAside, itemFor, stillOf } from "./parts-sense.js";
 
 export interface Place {
   key: string;
@@ -48,7 +48,7 @@ export function usePicking(project: ProjectDetail): { picked: (need: Need) => bo
     picked: (need) => pressed.get(need.id) ?? isSetAside(need),
     pick: (need, on) => {
       change(need.id, on);
-      void save.mutateAsync({ project: project.id, parts: [{ id: need.id, setAside: on ? need.quantity || 1 : 0 }] }).catch(() => undefined).then(() => change(need.id, null));
+      void save.mutateAsync({ project: project.id, parts: [{ id: need.id, setAside: on ? stillOf(need) || 1 : 0 }] }).catch(() => undefined).then(() => change(need.id, null));
     }
   };
 }

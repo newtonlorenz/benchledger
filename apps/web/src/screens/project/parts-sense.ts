@@ -70,9 +70,13 @@ export function verdictOf(needs: readonly Need[], orders: readonly Order[], now 
 export const orderFor = (need: Need, orders: readonly Order[]): Order | undefined =>
   orders.find((order) => (order.status === "ordered" || order.status === "shipped") && order.lines.some((line) => line.needId === need.id && line.received < line.quantity));
 
-export const isSetAside = (need: Need): boolean => need.setAside > 0 && need.setAside >= need.quantity;
+/** How many still have to go in. The others are in already, and nobody fetches or keeps those a second time. */
+export const stillOf = (need: Need): number => tidy(Math.max(0, need.quantity - need.used));
+export const isUsed = (need: Need): boolean => need.used > 0 && stillOf(need) === 0;
+
+export const isSetAside = (need: Need): boolean => need.setAside > 0 && need.setAside >= stillOf(need);
 /** Only what is on a shelf, and used up by building, can be held back from other projects. */
-export const canSetAside = (need: Need): boolean => need.state === "have" && !need.reusable && need.item !== null && !standsIn(need) && need.quantity > 0;
+export const canSetAside = (need: Need): boolean => need.state === "have" && !need.reusable && need.item !== null && !standsIn(need) && (stillOf(need) > 0 || need.setAside > 0);
 
 type StockLine = OpInput<"save_stock">["items"][number];
 const MEASURED = new Set(["g", "kg", "m", "mm", "cm", "ml", "l", "sheet", "roll", "spool"]);
@@ -102,9 +106,10 @@ export function eachOf(need: Need, item: ItemBrief): { question: string; unit: s
 /** "I have it", as a stock change: enough for this line on top of what is already spoken for, and only as an estimate. */
 export function haveEnough(need: Need): StockLine {
   const item = itemFor(need);
-  if (!item) return need.reusable ? newItem(need) : { ...newItem(need), estimate: need.quantity };
-  if (item.quantity === null) return item.unit === need.unit || need.reusable ? { item: item.id, estimate: need.quantity } : { item: item.id, level: "plenty" };
+  const still = stillOf(need);
+  if (!item) return need.reusable ? newItem(need) : { ...newItem(need), estimate: still };
+  if (item.quantity === null) return item.unit === need.unit || need.reusable ? { item: item.id, estimate: still } : { item: item.id, level: "plenty" };
   if (item.unit !== need.unit && !need.reusable) return need.short > 0 ? { item: item.id, add: need.short, unit: need.unit } : { item: item.id, estimate: item.quantity };
   const elsewhere = need.reusable ? 0 : Math.max(0, item.quantity - (item.available ?? item.quantity) - need.setAside);
-  return { item: item.id, estimate: Math.max(item.quantity + need.short, need.quantity + elsewhere) };
+  return { item: item.id, estimate: Math.max(item.quantity + need.short, still + elsewhere) };
 }

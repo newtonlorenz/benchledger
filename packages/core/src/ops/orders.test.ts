@@ -425,6 +425,29 @@ it("puts a thing ordered for a project on its parts list, and one Undo takes bac
   expect((await ai("get_shopping", {})).open).toEqual([]);
 });
 
+it("keeps no more of a parcel for a project than it still has to build in", async () => {
+  const { ai, me } = await workshop();
+  await me("save_stock", { items: [{ name: "M3 screw", count: 10 }] });
+  await ai("save_project", { name: "Lamp", stage: "source", parts: [{ name: "M3 screw", quantity: 20 }] });
+  await ai("save_project", { name: "Clock", stage: "source", parts: [{ name: "M3 screw", quantity: 10 }] });
+  await me("save_stock", { items: [{ item: "M3 screw", use: 10, project: "Lamp" }] });
+  await me("save_order", { supplier: "Shop", status: "arrived", lines: [{ need: "L-1", quantity: 20 }] });
+  expect((await ai("get_project", { project: "Lamp" })).needs[0]).toMatchObject({ used: 10, setAside: 10, state: "have", because: "10 pcs used already, 20 pcs in stock" });
+  // The other ten are there for whoever needs them.
+  expect((await ai("get_project", { project: "Clock" })).needs[0]).toMatchObject({ state: "have", because: "10 pcs free" });
+  expect((await ai("get_shopping", {})).toBuy).toEqual([]);
+  await ai("save_project", { project: "Lamp", stage: "done" });
+  expect((await ai("get_item", { item: "M3 screw" })).item).toMatchObject({ quantity: 10, setAside: 0 });
+});
+
+it("leaves spares alone that somebody wanted to keep on top", async () => {
+  const { ai, me } = await workshop();
+  await me("save_stock", { items: [{ name: "M3 screw", count: 30 }] });
+  await ai("save_project", { name: "Lamp", stage: "source", parts: [{ name: "M3 screw", quantity: 20, setAside: 25 }] });
+  await me("save_order", { supplier: "Shop", status: "arrived", lines: [{ need: "L-1", quantity: 5 }] });
+  expect((await ai("get_project", { project: "Lamp" })).needs[0]).toMatchObject({ setAside: 25 });
+});
+
 it("knows what one costs, however many lines the purchase was split into", async () => {
   const { ai, me } = await workshop();
   for (const name of ["Lamp", "Clock", "Tray"]) await ai("save_project", { name, stage: "source", parts: [{ name: "M3 nut", quantity: 1 }] });

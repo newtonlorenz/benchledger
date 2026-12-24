@@ -2,7 +2,7 @@
 import type { Need, ProjectDetail } from "@benchledger/core/contract";
 import { NeedMark, Tape, cx, say } from "../../kit/index.js";
 import { byPlace, usePicking } from "./parts-places.js";
-import { namesOf, reasonOf } from "./parts-sense.js";
+import { isUsed, namesOf, reasonOf, stillOf } from "./parts-sense.js";
 import css from "./parts-round.module.css";
 
 export function Round({ project, needs = project.needs, large }: { project: ProjectDetail; needs?: readonly Need[]; /** For a phone on a stand, an arm's length away. */ large?: boolean }) {
@@ -21,14 +21,17 @@ export function Round({ project, needs = project.needs, large }: { project: Proj
 
 function Pick({ need, here, on, onChange }: { need: Need; here: boolean; on: boolean; onChange: (on: boolean) => void }) {
   const { name, listed } = namesOf(need);
+  // It is where it belongs, so there is nothing to fetch and nothing to put back.
+  const used = isUsed(need);
   return (
     <li>
-      <label className={css.pick} data-on={on || undefined}>
-        <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />
+      <label className={css.pick} data-on={on || used || undefined}>
+        <input type="checkbox" checked={on || used} disabled={used} onChange={(event) => onChange(event.target.checked)} />
         <span className={css.words}>
           <b>{name}</b>
           {listed && <small>for {listed}</small>}
           {need.spec && <small>{need.spec}</small>}
+          {used && <small>Already used</small>}
           {need.state !== "have" && !on && (
             <small className={css.doubt}>
               {!here && <NeedMark state={need.state} />}
@@ -36,7 +39,7 @@ function Pick({ need, here, on, onChange }: { need: Need; here: boolean; on: boo
             </small>
           )}
         </span>
-        <span className={css.amount}>{need.reusable && need.quantity === 1 ? "" : say.amount(need.quantity, need.unit)}</span>
+        <span className={css.amount}>{need.reusable && need.quantity === 1 ? "" : say.amount(used ? need.quantity : stillOf(need), need.unit)}</span>
       </label>
     </li>
   );

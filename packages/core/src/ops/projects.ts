@@ -194,8 +194,7 @@ export function saveNeeds(tx: Tx, projectId: string, inputs: readonly z.output<t
     const saved = row
       ? tx.update("needs", row.id, {
           name: renamed(input, input.name), quantity: input.quantity, unit, spec: input.spec, itemId, alternativeIds, optional: input.optional, reusable: input.reusable, make: input.make,
-          // The same real amount stays reserved. What the new unit cannot say is let go.
-          setAside: input.setAside ?? (changed ? (convert(row.setAside, row.unit, unit) ?? 0) : undefined), undecided, decided,
+          setAside: input.setAside ?? stillHeld(tx, row, { quantity: input.quantity ?? row.quantity, unit: unit ?? row.unit, itemId: itemId === undefined ? row.itemId : itemId }), undecided, decided,
           offers: offers ?? (changed ? row.offers.map((offer) => offerIn(unit, offer, row, notes)) : undefined), note: input.note, position: input.position ?? (replace ? end : undefined)
         })
       : tx.insert("needs", {
@@ -213,6 +212,13 @@ export function saveNeeds(tx: Tx, projectId: string, inputs: readonly z.output<t
   }
   if (replace) for (const row of existing) if (!touched.some((line) => line.id === row.id) && tx.get("needs", row.id)) tx.remove("needs", row.id);
   return touched;
+}
+
+/** The same real amount stays reserved, but no more than a shorter list still asks for. What the new unit cannot say is let go. */
+function stillHeld(tx: Tx, row: NeedRow, now: Pick<NeedRow, "quantity" | "unit" | "itemId">): number {
+  const held = convert(row.setAside, row.unit, now.unit) ?? 0;
+  const before = convert(row.quantity, row.unit, now.unit);
+  return held > 0 && before !== null && now.quantity < before ? Math.min(held, new Views(tx.store).stillToUse({ ...row, ...now })) : held;
 }
 
 /** The same pack in the unit a part has now. A price for something the new unit cannot say is not known any more. */

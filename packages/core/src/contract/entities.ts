@@ -241,6 +241,8 @@ export interface Need extends Row {
   maybe: ItemBrief | null;
   /** How many still have to be found, in `unit`. */
   short: number;
+  /** How many are in this version already, in `unit`. */
+  used: number;
   /** The earlier version it is built into, when that is why there is none left: "v3". */
   wentInto: string | null;
   offers: Offer[];

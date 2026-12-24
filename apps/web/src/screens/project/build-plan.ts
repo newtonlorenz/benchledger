@@ -1,7 +1,7 @@
 /** Where a build stands, worked out from the project itself. No screen code here. */
 import type { Need, OpInput, ProjectDetail, Run, Step } from "@benchledger/core/contract";
 import { convert, tidy } from "@benchledger/core/units";
-import { isSetAside, itemFor } from "./parts-sense.js";
+import { isSetAside, itemFor, stillOf } from "./parts-sense.js";
 import { missingFor } from "./steps-sense.js";
 
 /** The code of a step, or one of the two places around the steps. */
@@ -9,8 +9,6 @@ export type Stage = string;
 export const GATHER = "gather";
 export const FINISH = "finish";
 
-/** What a part says that is in this version already, whichever way it got there. */
-const ALREADY_USED = "Already used";
 const isHere = (need: Need): boolean => need.state === "have" || need.state === "check";
 
 /** What was made of the version on the bench. `since` is when the last one of several was finished: that is another box, with parts of its own. */
@@ -31,6 +29,8 @@ const byWeight = (need: Need): boolean => itemFor(need)?.kind === "material" && 
 
 /** What still has to go in, each with the amount that is left. Nothing is fetched, or taken out of stock, a second time. */
 export function toGather(project: ProjectDetail, since = ""): Need[] {
+  // A part knows how many are in this version already, whichever way they got there. Another one of it starts at nothing.
+  const isFirst = !since && project.stage !== "done";
   const used = usedSince(project, since);
   // Filament that went into the print is in the shade by now, whatever it weighed. Nobody has to fetch it to put the shade on.
   const printed = new Set(madeOf(project, "").filter((run) => run.process !== "assemble" && run.stockTaken).flatMap((run) => run.materials.flatMap((use) => use.itemId ?? [])));
@@ -45,10 +45,9 @@ export function toGather(project: ProjectDetail, since = ""): Need[] {
     const wanted = convert(need.quantity, need.unit, item.unit);
     const had = Math.min(wanted ?? 0, used.get(item.id) ?? 0);
     if (had > 0) used.set(item.id, tidy(used.get(item.id)! - had));
-    if ((byWeight(need) && printed.has(item.id)) || (!since && need.because === ALREADY_USED)) return [];
-    if (had <= 0) return [need];
-    const left = convert(tidy(wanted! - had), item.unit, need.unit)!;
-    return left > 0 ? [{ ...need, quantity: left }] : [];
+    if (byWeight(need) && printed.has(item.id)) return [];
+    const left = isFirst ? stillOf(need) : had > 0 ? convert(tidy(wanted! - had), item.unit, need.unit)! : need.quantity;
+    return left > 0 || need.quantity <= 0 ? [{ ...need, quantity: left, used: 0 }] : [];
   }
 }
 

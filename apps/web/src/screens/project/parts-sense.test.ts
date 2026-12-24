@@ -3,7 +3,7 @@ import type { ItemBrief, Need, Order } from "@benchledger/core/contract";
 import { decisionOf, eachOf, haveEnough, itemFor, namesOf, newItem, reasonOf, standsIn, unitsDiffer, verdictOf } from "./parts-sense.js";
 
 const item = (over: Partial<ItemBrief> = {}): ItemBrief => ({ id: "I-1", name: "M3 screw", kind: "part", quantity: 6, available: 6, unit: "pcs", level: null, confidence: "counted", location: "Drawer 4", status: "in_stock", ...over }) as ItemBrief;
-const need = (over: Partial<Need> = {}): Need => ({ id: "L-1", name: "Screw", quantity: 8, unit: "pcs", spec: null, item: null, use: null, make: false, wentInto: null, alternatives: [], optional: false, reusable: false, setAside: 0, undecided: null, state: "have", because: "", short: 0, offers: [], note: null, ...over }) as Need;
+const need = (over: Partial<Need> = {}): Need => ({ id: "L-1", name: "Screw", quantity: 8, unit: "pcs", spec: null, item: null, use: null, make: false, wentInto: null, alternatives: [], optional: false, reusable: false, setAside: 0, used: 0, undecided: null, state: "have", because: "", short: 0, offers: [], note: null, ...over }) as Need;
 
 describe("the finding above the parts list", () => {
   it("says what is in the way, the decisions first", () => {
@@ -102,6 +102,11 @@ describe("I have it", () => {
     expect(haveEnough(need({ item: item(), short: 2 }))).toEqual({ item: "I-1", estimate: 8 });
     expect(haveEnough(need({ item: item({ quantity: 10, available: 3 }), short: 5 }))).toEqual({ item: "I-1", estimate: 15 });
     expect(haveEnough(need({ item: item({ quantity: null }) }))).toEqual({ item: "I-1", estimate: 8 });
+  });
+
+  it("asks for no more than what still has to go in", () => {
+    expect(haveEnough(need({ used: 6, short: 2, item: item({ quantity: 0, available: 0 }) }))).toEqual({ item: "I-1", estimate: 2 });
+    expect(haveEnough(need({ used: 6, state: "check", item: item({ quantity: null }) }))).toEqual({ item: "I-1", estimate: 2 });
   });
 
   it("does not guess across units", () => {

@@ -284,9 +284,16 @@ export class Views {
     return rows.map((row) => this.need(row, judged.get(row.id)!));
   }
 
-  need(row: NeedRow, { state, because, short, itemId, wentInto }: Readiness): Need {
+  /** How many of a part still have to go in, in its own unit. More than that is not worth keeping from others. */
+  stillToUse(need: NeedRow): number {
+    if (![need.itemId, ...need.alternativeIds].some((id) => id && this.shelf.usedHere(id, need.projectId) > 0)) return need.quantity;
+    const rows = this.needRows(need.projectId).map((row) => (row.id === need.id ? need : row));
+    return tidy(need.quantity - onShelves(rows, this.shelf).get(need.id)!.used);
+  }
+
+  need(row: NeedRow, { state, because, short, used, itemId, wentInto }: Readiness): Need {
     const linked = this.itemRow(row.itemId);
-    const used = this.itemRow(itemId);
+    const meant = this.itemRow(itemId);
     return {
       id: row.id, rev: row.rev, createdAt: row.createdAt, updatedAt: row.updatedAt, projectId: row.projectId, name: row.name,
       quantity: row.quantity, unit: row.unit, spec: row.spec, itemId: linked ? row.itemId : null, item: linked ? this.itemBrief(linked) : null,
@@ -294,8 +301,8 @@ export class Views {
         const item = this.itemRow(id);
         return item ? [this.itemBrief(item)] : [];
       }),
-      optional: row.optional, reusable: row.reusable, make: row.make, setAside: row.setAside, undecided: row.undecided, decided: row.decided, state, because, use: used ? this.itemBrief(used) : null,
-      maybe: state === "buy" || state === "make" ? this.#maybe(row) : null, short,
+      optional: row.optional, reusable: row.reusable, make: row.make, setAside: row.setAside, undecided: row.undecided, decided: row.decided, state, because, use: meant ? this.itemBrief(meant) : null,
+      maybe: state === "buy" || state === "make" ? this.#maybe(row) : null, short, used,
       wentInto: wentInto ?? null,
       offers: row.offers, note: row.note, position: row.position
     };

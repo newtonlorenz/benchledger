@@ -26,8 +26,11 @@
   border-top: 1px solid var(--line);
   cursor: pointer;
 }
-.pick:hover {
+.pick:hover:not(:has(:disabled)) {
   background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.pick:has(:disabled) {
+  cursor: default;
 }
 .pick:has(:focus-visible) {
   outline: 2px solid var(--focus);

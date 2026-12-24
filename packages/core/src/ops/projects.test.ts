@@ -176,7 +176,7 @@ describe("finishing a project", () => {
     // What a failed attempt used up still has to be found again.
     expect(await states()).toEqual([["have", "1 pc in stock"], ["buy", "Only 1 m"]]);
     await ai("save_run", { project: "Waterer", title: "Assembly", outcome: "good", materials: [{ item: "Pump", amount: 1 }, { item: "Hose", amount: 1 }] });
-    expect(await states()).toEqual([["have", "Already used"], ["buy", "None left"]]);
+    expect(await states()).toEqual([["have", "Already used"], ["buy", "1 m used already, none left"]]);
     // The next version starts over: it needs a pump of its own until somebody says otherwise.
     await ai("save_version", { project: "Waterer", changes: "Bigger tank" });
     expect((await states())[0]).toEqual(["buy", "None left, it went into v1"]);
@@ -262,6 +262,21 @@ describe("finishing a project", () => {
     await ai("save_project", { name: "Arm", parts: [{ name: "Chain link", quantity: 12, setAside: 12 }] });
     expect((await ai("save_project", { project: "Arm", parts: [{ id: "L-1", unit: "g" }] })).needs[0]).toMatchObject({ setAside: 0 });
     expect((await ai("save_project", { project: "Arm", parts: [{ id: "L-1", unit: "pcs", setAside: 5 }] })).needs[0]).toMatchObject({ setAside: 5 });
+  });
+
+  it("keeps no more for a part than a shorter list asks for", async () => {
+    const { ai, me } = await workshop();
+    await me("save_stock", { items: [{ name: "Chain link", count: 20 }] });
+    await ai("save_project", { name: "Arm", parts: [{ name: "Chain link", quantity: 20, setAside: 20 }] });
+    const change = async (part: object) => (await ai("save_project", { project: "Arm", parts: [{ id: "L-1", ...part }] })).needs[0]!.setAside;
+    expect(await change({ quantity: 30 })).toBe(20);
+    expect(await change({ quantity: 12 })).toBe(12);
+    await me("save_stock", { items: [{ item: "Chain link", use: 4, project: "Arm" }] });
+    expect(await change({ note: "Black" })).toBe(8);
+    // Four are in already, so four more will do.
+    expect(await change({ quantity: 8 })).toBe(4);
+    expect(await change({ quantity: 8, setAside: 6 })).toBe(6);
+    expect((await ai("get_item", { item: "Chain link" })).item).toMatchObject({ quantity: 16, available: 10 });
   });
 
   it("belongs to the version that was on the bench, also after going back to an older one", async () => {

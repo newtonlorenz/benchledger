@@ -5,7 +5,7 @@ import type { ItemBrief, Need, OpInput, ProjectDetail } from "@benchledger/core/
 import { run } from "../../api/client.js";
 import { useAct } from "../../api/hooks.js";
 import { say, useToast } from "../../kit/index.js";
-import { eachOf, haveEnough, itemFor, lowerFirst, newItem } from "./parts-sense.js";
+import { eachOf, haveEnough, itemFor, lowerFirst, newItem, stillOf } from "./parts-sense.js";
 
 type Line = NonNullable<OpInput<"save_project">["parts"]>[number];
 type StockLine = OpInput<"save_stock">["items"][number];
@@ -88,7 +88,7 @@ export function usePartHelp(project: ProjectDetail, onPick: (need: Need) => void
     each: (need, amount) => save(need.id, [{ id: need.id, ...eachOf(need, itemFor(need)!).line(amount) }]),
     make: (need, on) => save(need.id, [{ id: need.id, make: on }]),
     move: (need) => void during(need.id, () => moved.mutateAsync({ items: [{ item: itemFor(need)!.id, add: need.short, unit: need.unit, reason: `Taken out of ${need.wentInto}`, project: project.id }] })),
-    hold: (needs, on) => save(needs.length === 1 ? needs[0]!.id : "all", needs.map((need) => ({ id: need.id, setAside: on ? need.quantity : 0 }))),
+    hold: (needs, on) => save(needs.length === 1 ? needs[0]!.id : "all", needs.map((need) => ({ id: need.id, setAside: on ? stillOf(need) : 0 }))),
     remove: (need) => void during(need.id, () => gone.mutateAsync({ id: need.id }))
   };
 }

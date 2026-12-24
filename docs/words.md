@@ -39,6 +39,8 @@ A few more things follow from that:
 - **Used** is written down when a print or job is finished. Printing 159 g takes 159 g off
   the spool. Settings has a switch for it.
 - When a project is **Done**, whatever was still reserved for it counts as used.
+- What is built in already is not reserved a second time. If a lamp needs 20 screws and has 10
+  of them in it, it keeps 10 more, and the rest of the bag is free for other projects.
 - **A tool is never used up**, so every project may count on the same four clamps. If one needs
   six, two are on the shopping list, once.
 - Counting always wins. Your count replaces whatever the sums said, and the history

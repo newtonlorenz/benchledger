@@ -143,7 +143,7 @@ describe("readiness", () => {
   };
 
   it("says have, check, buy, ordered or decide, and why", () => {
-    expect(judge([need({})], [item()])).toEqual([{ state: "have", because: "10 pcs in stock, Drawer 4", short: 0, itemId: "I-1" }]);
+    expect(judge([need({})], [item()])).toEqual([{ state: "have", because: "10 pcs in stock, Drawer 4", short: 0, used: 0, itemId: "I-1" }]);
     expect(judge([need({})], [item({ confidence: "unverified" })])[0]).toMatchObject({ state: "check", because: "10 pcs on record, not counted" });
     expect(judge([need({})], [item({ quantity: null })])[0]).toMatchObject({ state: "check", because: "Never counted" });
     expect(judge([need({ quantity: 12 })], [item()])[0]).toMatchObject({ state: "buy", because: "Only 10 pcs", short: 2 });
@@ -178,9 +178,11 @@ describe("readiness", () => {
   });
 
   it("does not go looking for what is already built in", () => {
-    expect(judge([need({})], [item({ quantity: 0 })], { usedHere: () => 4 })[0]).toEqual({ state: "have", because: "Already used", short: 0, itemId: "I-1" });
-    expect(judge([need({})], [item({ quantity: 0 })], { usedHere: () => 1 })[0]).toMatchObject({ state: "buy", short: 3 });
-    expect(judge([need({})], [item({ quantity: 3 })], { usedHere: () => 1 })[0]!.state).toBe("have");
+    expect(judge([need({})], [item({ quantity: 0 })], { usedHere: () => 4 })[0]).toEqual({ state: "have", because: "Already used", short: 0, used: 4, itemId: "I-1" });
+    expect(judge([need({})], [item({ quantity: 0 })], { usedHere: () => 1 })[0]).toMatchObject({ state: "buy", short: 3, used: 1, because: "1 pc used already, none left" });
+    expect(judge([need({})], [item({ quantity: 3 })], { usedHere: () => 1 })[0]).toMatchObject({ state: "have", used: 1, because: "1 pc used already, 3 pcs in stock, Drawer 4" });
+    // Nor for all of it again, when the rest is known to be gone.
+    expect(judge([need({})], [item({ quantity: null, level: "out" })], { usedHere: () => 1 })[0]).toMatchObject({ state: "buy", short: 3, because: "1 pc used already, none left" });
     // Four were used, and two lines each need three: one line is done, the other still needs two more.
     const [first, second] = judge([need({ id: "L-1", quantity: 3 }), need({ id: "L-2", quantity: 3 })], [item({ quantity: 0 })], { usedHere: () => 4 });
     expect(first!.state).toBe("have");
