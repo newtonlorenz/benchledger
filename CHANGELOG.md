@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released yet)
+## 1.0.0 (24 December 2026)
 
 BenchLedger was rebuilt from the beginning, around one idea: it is your workshop's memory, your
 assistants do the paperwork, and you do the work with your hands. [The strategy](docs/strategy.md)
