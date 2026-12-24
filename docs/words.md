@@ -96,5 +96,5 @@ A project moves through **Idea**, **Designing**, **Getting parts**, **Making**,
 | **Key** | What lets an assistant in. It works until you remove the assistant, also after a new password. |
 | **Copy for an assistant** | Copies a few words that tell an assistant which project to open and carry on with. |
 | **Change** | Anything a person or an assistant did. It can be taken back with **Undo**, as long as nothing newer depends on it. The list then says **Undone**, and **Redo** does it once more. |
-| **Edition** | A newer upload of the same file. The older ones stay. |
+| **Edition** | A newer upload of the same file. It is shown wherever the older one was, and the older ones stay. A photo you add with **Add a photo** is always one more picture. |
 | **Code** | The short name of anything: `P-2` a project, `I-14` an item, `R-9` a run. Say it to an assistant or type it into search. |
