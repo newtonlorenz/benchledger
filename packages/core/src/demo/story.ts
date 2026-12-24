@@ -87,6 +87,9 @@ export class Story {
     return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
   };
 
+  /** A print takes its time and grams from its file, so the file has to be read first, however slow the computer is. */
+  readonly filesRead = (): Promise<void> => this.#bench!.analysis.idle();
+
   async play(bench: Bench): Promise<void> {
     this.#bench = bench;
     for (const scene of this.#scenes.sort((a, b) => a.at - b.at)) {

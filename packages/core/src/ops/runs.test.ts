@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { FileMeta } from "../contract/index.js";
 import type { Workshop } from "../testing/bench.js";
 import { workshop } from "../testing/bench.js";
@@ -188,6 +188,42 @@ describe("save_run", () => {
       materials: [{ itemId: "I-1", name: "Black PETG", amount: 60, unit: "g" }, { itemId: "I-2", name: "White PLA", amount: 1.5, unit: "g" }]
     });
     expect((await w.ai("save_run", { file: file!.id, materials: [{ item: "Black PETG" }] })).run.materials).toEqual([{ itemId: "I-1", name: "Black PETG", amount: 61.5, unit: "g" }]);
+  });
+
+  it("says when a slow computer has not read the file yet, and fills the gaps the next time", async () => {
+    const w = await printing();
+    const { file } = await w.ai("add_file", { project: "Lamp", name: "Collar.gcode.3mf", base64: Buffer.from("not really a zip").toString("base64") });
+    const reading = (status: string, meta: FileMeta): unknown =>
+      w.bench.store.db.run("INSERT OR REPLACE INTO file_analysis (sha256, status, meta, hasThumb, viewable, analyser, at) VALUES (?, ?, ?, 0, 0, 1, '')", [file!.sha256, status, JSON.stringify(meta)]);
+    const slow = async (input: Parameters<typeof w.ai<"save_run">>[1]) => {
+      reading("pending", {});
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      try {
+        const saving = w.ai("save_run", { project: "Lamp", machine: "H2D", file: file!.id, ...input });
+        await vi.advanceTimersByTimeAsync(8000);
+        return await saving;
+      } finally {
+        vi.useRealTimers();
+        const plate = { index: 1, name: null, minutes: 84, grams: 60, objects: [], filaments: [{ type: "PETG", color: "#101010FF", grams: 60, meters: 19 }] };
+        reading("ready", { slice: { slicer: null, printer: null, nozzle: "0.4", layerHeight: 0.2, plateType: null, material: "PETG", supports: null, totalMinutes: 84, totalGrams: 60, totalMeters: 19, plates: [plate], settings: { nozzle_c: 245 } } });
+      }
+    };
+    const unread = "Collar.gcode.3mf is still being read, so its time, grams and settings are missing here for now. Send the run again with this file in a moment";
+
+    const started = await slow({ title: "Collar", status: "running", settings: { nozzle_c: 250 } });
+    expect(started.run).toMatchObject({ estimateMinutes: null, materials: [] });
+    expect(started.notes).toContain(`${unread}.`);
+    const done = await w.me("save_run", { run: "Collar", outcome: "good" });
+    expect(done.run).toMatchObject({ estimateMinutes: 84, stockTaken: true, materials: [{ name: "Black PETG", amount: 60 }], settings: { nozzle_c: 250, layer_height_mm: 0.2 } });
+    expect(await quantity(w, "Black PETG")).toBe(440);
+
+    // It is over already, so nothing leaves the stock behind anybody's back.
+    const over = await slow({ title: "Second collar", outcome: "good" });
+    expect(over.notes).toContain(`${unread}, and takeStock: true if the material should come off stock.`);
+    const noted = await w.ai("save_run", { run: "Second collar", note: "Clean" });
+    expect(noted.run).toMatchObject({ estimateMinutes: 84, stockTaken: false, materials: [{ name: "Black PETG", amount: 60 }] });
+    expect(noted.notes).toEqual(["These materials were not taken out of stock. Send takeStock: true if they should be."]);
+    expect(await quantity(w, "Black PETG")).toBe(440);
   });
 
   it("judges the version in the same change, and keeps the words as what it taught", async () => {

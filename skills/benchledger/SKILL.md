@@ -92,7 +92,7 @@ save_project {
 "I sliced the back plate and started it on the big printer."
 
 1. `add_file { "project": "Hallway lamp", "path": "/home/maker/lamp/back-plate.gcode.3mf" }` returns a code such as `F-8`. It reads time, grams, nozzle and layer height by itself, so do not ask for them.
-2. `save_run { "project": "Hallway lamp", "title": "Back plate", "machine": "big printer", "file": "F-8", "status": "running" }`
+2. `save_run { "project": "Hallway lamp", "title": "Back plate", "machine": "big printer", "file": "F-8", "status": "running" }`. If the answer says the file is still being read, send the run again with the same file a moment later.
 3. Later they say "it came out well, but one corner lifted". Finish the same run in their words:
    `save_run { "run": "R-12", "outcome": "usable", "note": "One corner lifted. Try a brim.", "problems": ["warping"] }`. The material comes off stock by itself. When they also say whether the version does its job, add `"verdict": "works"`, `"needs_work"` or `"failed"` to the same call.
 4. If it will matter next time, add a `lesson` with `add_notes` and link the material or machine. If the settings are worth repeating, give the run a `recipe` name.

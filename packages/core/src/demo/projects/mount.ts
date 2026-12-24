@@ -9,7 +9,7 @@ import { COLOR } from "../workshop.js";
 const project = "Bike light mount";
 const RIDE = "How did the light hold up on the ride to work?";
 
-export function mount({ on, ago, time, minutesAgo, you, codex }: Story): void {
+export function mount({ on, ago, time, minutesAgo, filesRead, you, codex }: Story): void {
   const lightShoe = once(shoe);
   const strongerClamp = once(() => clamp(2));
 
@@ -70,7 +70,10 @@ export function mount({ on, ago, time, minutesAgo, you, codex }: Story): void {
       process: { name: "0.20mm Strength", layer: 0.2, walls: 6, infill: 40, pattern: "gyroid", brim: 0, outerWall: 80 }
     }), { project, cover: true, note: "Made up for this demo. The print settings are real, but there are no moves inside, so it will not print." });
   });
-  ago(57, () => you("save_run", { project, machine: "Bambu Lab P1S", file: "clamp-and-shoe.gcode.3mf", title: "Clamp and shoe v2", status: "running", startedAt: minutesAgo(58) }));
+  ago(57, async () => {
+    await filesRead();
+    await you("save_run", { project, machine: "Bambu Lab P1S", file: "clamp-and-shoe.gcode.3mf", title: "Clamp and shoe v2", status: "running", startedAt: minutesAgo(58) });
+  });
   ago(52, async () => {
     await codex("save_project", { project, where: "v2 is on the printer. When it is done, fit it with the rubber liner and ride the cobbles again. Check first that there are two long screws left." });
     await codex("ask_maker", { project, questions: [{ title: "How many M3 x 16 screws are left in Drawer 1?", answer: "number", unit: "pcs", item: "M3 x 16 socket head screws", detail: "v2 needs two. The drawer is marked as running low, so I would rather know before the print is done." }] });

@@ -41,7 +41,8 @@ describe("the demo workshop", () => {
     took = worked() - before;
     overview = await read(bench, "workshop_overview", {});
     projects = await readProjects(bench);
-  }, 120_000);
+    // Only a net for a test that hangs. How quickly it opens is measured below.
+  }, 300_000);
   afterAll(() => bench?.close());
 
   it("opens quickly", () => {

@@ -149,12 +149,18 @@ describe("build mode", () => {
     const { ai, user } = await openApp("/projects/lamp/build", { seed: (run) => begun(run, ["Press the inserts", "Mount the driver", "Drop the shade on"]) });
     await user.click(await screen.findByRole("button", { name: "Good" }));
     const form = document.querySelector("form")!;
-    act(() => {
-      fireEvent.submit(form);
-      fireEvent.submit(form);
-    });
-    // The second half of a double click lands on the button that took the place of Save.
-    fireEvent.click(await screen.findByRole("button", { name: "Back to the project" }));
+    // A busy computer can need longer for this than a double click takes, so the clock stands still.
+    const clock = vi.spyOn(performance, "now").mockReturnValue(performance.now());
+    try {
+      act(() => {
+        fireEvent.submit(form);
+        fireEvent.submit(form);
+      });
+      // The second half of a double click lands on the button that took the place of Save.
+      fireEvent.click(await screen.findByRole("button", { name: "Back to the project" }));
+    } finally {
+      clock.mockRestore();
+    }
     await title("Well done");
     expect(window.location.pathname).toBe("/projects/lamp/build");
     const { runs, needs } = await lamp(ai);

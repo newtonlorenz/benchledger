@@ -179,7 +179,7 @@ function secondVersion({ on, time, day, you, claude }: Story): void {
   }));
 }
 
-function thirdVersion({ on, time, day, you, claude, chatgpt }: Story, v3: Drawn): void {
+function thirdVersion({ on, time, day, filesRead, you, claude, chatgpt }: Story, v3: Drawn): void {
   on(7, "18:05", () => claude("save_order", { order: "TW-2291", status: "arrived", note: "You said the parcel is here. Nobody has counted it yet." }));
   on(6, "18:30", () => you("save_stock", {
     items: [{ item: "Step-down converter, MP1584", count: 2, reason: "Opened the parcel" }, { item: "Silicone hose, 6 x 8 mm", category: "Plumbing", location: "Shelf B", specs: { inner_diameter_mm: 6 } }]
@@ -223,10 +223,13 @@ function thirdVersion({ on, time, day, you, claude, chatgpt }: Story, v3: Drawn)
     await claude("save_project", { project, where: "v3 is sliced and ready to print. Dry the white PETG first.", steps: STEPS });
   });
   on(3, "12:10", () => chatgpt("save_order", { order: "BB-1042", status: "shipped", expectedAt: day(1), trackingUrl: "https://example.com/track/BB-1042" }));
-  on(3, "19:04", () => you("save_run", {
-    project, machine: "Bambu Lab P1S", file: "enclosure.gcode.3mf", title: "Enclosure v3", outcome: "good", startedAt: time(3, "14:02"), endedAt: time(3, "18:58"), recipe: "PETG, watertight box",
-    settings: { drying: "6 h at 65 °C" }, note: "Clean and flat. I dried the filament overnight and there is not one hair. Water stands in the base without seeping through."
-  }));
+  on(3, "19:04", async () => {
+    await filesRead();
+    await you("save_run", {
+      project, machine: "Bambu Lab P1S", file: "enclosure.gcode.3mf", title: "Enclosure v3", outcome: "good", startedAt: time(3, "14:02"), endedAt: time(3, "18:58"), recipe: "PETG, watertight box",
+      settings: { drying: "6 h at 65 °C" }, note: "Clean and flat. I dried the filament overnight and there is not one hair. Water stands in the base without seeping through."
+    });
+  });
   on(2, "11:52", () => you("save_run", {
     project, machine: "Bambu Lab P1S", title: "Lid v3", file: "lid.stl", outcome: "good", startedAt: time(2, "10:08"), endedAt: time(2, "11:45"), estimateMinutes: 95,
     settings: { nozzle_c: 250, bed_c: 75, layer_height_mm: 0.2, wall_loops: 5, infill_percent: 25, brim_mm: 5 }, materials: [{ item: "PETG terracotta", amount: 46 }], note: "Printed with the outside up. The drop and the label frame are crisp."

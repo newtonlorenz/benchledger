@@ -171,10 +171,11 @@ export function scheduleAnalysis(store: Store, queue: AnalysisQueue): void {
   for (const { sha256 } of waiting) queue.add(sha256);
 }
 
-/** Waits briefly for a file that is still being read, so a just-uploaded slice can fill in a run. */
+export const isUnread = (store: Store, sha256: string): boolean => store.db.get<{ status: string }>("SELECT status FROM file_analysis WHERE sha256 = ?", [sha256])?.status === "pending";
+
+/** Waits briefly for a file that is still being read, so a just-uploaded slice can fill in a run. A slow computer may need longer, so ask `isUnread` afterwards. */
 export async function whenRead(store: Store, sha256: string, limitMs = 8000): Promise<void> {
-  const pending = (): boolean => store.db.get<{ status: string }>("SELECT status FROM file_analysis WHERE sha256 = ?", [sha256])?.status === "pending";
-  if (!pending()) return;
+  if (!isUnread(store, sha256)) return;
   await new Promise<void>((done) => {
     const finish = (): void => {
       clearTimeout(timer);
@@ -183,7 +184,7 @@ export async function whenRead(store: Store, sha256: string, limitMs = 8000): Pr
     };
     const timer = setTimeout(finish, limitMs);
     const stop = store.onChange((event) => {
-      if (event.op === "file_analysis" && !pending()) finish();
+      if (event.op === "file_analysis" && !isUnread(store, sha256)) finish();
     });
   });
 }

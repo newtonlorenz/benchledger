@@ -7,7 +7,7 @@ import { sameNameKey } from "../rules/words.js";
 import type { Tx } from "../store/store.js";
 import type { FileRow, ItemRow, ProjectRow, RunRow, VersionRow } from "../store/tables.js";
 import type { Handler } from "./context.js";
-import { whenRead } from "./files.js";
+import { isUnread, whenRead } from "./files.js";
 import { startDesigning } from "./projects.js";
 import { fileOf, guessItem, resolve, resolveVersion } from "./resolve.js";
 import { stockNote } from "./shelf.js";
@@ -37,7 +37,9 @@ export const save_run: Handler<"save_run"> = async (ctx, input) => {
     const project = tx.get("projects", projectId ?? (input.project === undefined && !existing ? file?.projectId : null));
     const machine = input.machine ? resolve(tx, "items", input.machine) : input.machine === null ? undefined : tx.get("items", existing?.machineId);
     if (input.machine && machine && machine.kind !== "machine") throw new BenchError("invalid", `${machine.name} (${machine.id}) is not recorded as a machine. Set its kind to machine first.`);
-    const slice = input.file ? readSlice(tx, file) : null;
+    // The file may have been read only after the run was saved. What it says then fills the gaps, and changes nothing else.
+    const isLate = input.file === undefined && existing?.estimateMinutes === null && existing.materials.length === 0;
+    const slice = input.file || isLate ? readSlice(tx, file) : null;
     const status: RunStatus = input.status ?? (input.outcome ? "done" : (existing?.status ?? "planned"));
     if (input.outcome && status !== "done") throw new BenchError("invalid", "A run with an outcome is done. Leave out the status, or leave out the outcome.");
 
@@ -45,7 +47,8 @@ export const save_run: Handler<"save_run"> = async (ctx, input) => {
     const materials = input.materials
       ? input.materials.map((use, index) => toMaterial(tx, use, input.materials!.length, index, slice))
       : slice && !existing?.materials.length ? materialsFromSlice(tx, slice, machine) : (existing?.materials ?? []);
-    const settings = mergeSpecs({ ...existing?.settings, ...(slice ? settingsFromSlice(slice) : {}) }, input.settings);
+    const sliced = slice ? settingsFromSlice(slice) : {};
+    const settings = mergeSpecs(isLate ? { ...sliced, ...existing.settings } : { ...existing?.settings, ...sliced }, input.settings);
     const values = {
       projectId: project?.id ?? null,
       versionId: versionFor(tx, project, input, existing, file),
@@ -71,7 +74,10 @@ export const save_run: Handler<"save_run"> = async (ctx, input) => {
     const before = perItem(tx, wasTaken ? existing!.materials : [], []);
     const wanted = perItem(tx, taking ? materials : [], moved || input.materials || input.takeStock ? notes : []);
     const finished = tx.update("runs", saved.id, { stockTaken: settleMaterials(tx, saved, before, wanted, saved.endedAt ?? existing?.endedAt ?? null, notes, taking && !input.materials) });
-    if (input.materials && status === "done" && !taking) notes.push("These materials were not taken out of stock. Send takeStock: true if they should be.");
+    if (file && MAY_BE_SLICED.test(file.name) && isUnread(tx.store, file.sha256)) {
+      notes.push(`${file.name} is still being read, so its time, grams and settings are missing here for now. Send the run again with this file in a moment${status === "done" ? ", and takeStock: true if the material should come off stock" : ""}.`);
+    }
+    if ((input.materials || (isLate && materials.length)) && status === "done" && !taking) notes.push("These materials were not taken out of stock. Send takeStock: true if they should be.");
 
     if (file && !file.projectId && project) {
       tx.update("files", file.id, { projectId: project.id, versionId: values.versionId });
