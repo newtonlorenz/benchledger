@@ -1,6 +1,7 @@
 /** What is known before anybody types: the file, the machine, the material and the time of the next print or job. */
 import type { BenchFile, Item, MachineType, MachineView, ProjectDetail, Run, RunProcess } from "@benchledger/core/contract";
 import { minutesOf } from "@benchledger/core/time";
+import { convert } from "@benchledger/core/units";
 import { linesOf } from "./run-file.js";
 import type { MaterialLine } from "./run-file.js";
 import { newestFirst } from "./run-settings.js";
@@ -57,8 +58,11 @@ export function materialFor(project: Known | undefined, machine: MachineView | n
   const planned = (project?.needs ?? []).flatMap((need): MaterialLine[] => {
     const known = need.use ?? need.item;
     if (need.reusable || (known && known.kind !== "material") || !goesInAPrinter(known?.name ?? need.name, known?.unit ?? need.unit)) return [];
-    const used = project!.runs.filter((run) => run.versionId === version && run.status === "done").flatMap((run) => run.materials).filter((use) => use.itemId === known?.id && use.unit === need.unit).reduce((sum, use) => sum + (use.amount ?? 0), 0);
-    const left = Math.round((need.quantity - used) * 10) / 10;
+    const uses = project!.runs.filter((run) => run.versionId === version && run.status === "done" && run.outcome !== "failed").flatMap((run) => run.materials).filter((use) => use.itemId === known?.id);
+    const used = uses.reduce((sum, use) => sum + (convert(use.amount ?? 0, use.unit, need.unit) ?? 0), 0);
+    // To a tenth of a gram, also where the list is in kilos.
+    const exact = ["kg", "l"].includes(need.unit) ? 1e4 : 10;
+    const left = Math.round((need.quantity - used) * exact) / exact;
     // "12 links, 15 g each" is what all of them take, and nobody prints all of them by this one file.
     if (EACH.test([need.name, need.spec, need.note].join("\n"))) return [{ itemId: known?.id ?? null, name: known?.name ?? need.name, amount: "", unit: known?.unit ?? "g", other: !known }];
     return left > need.quantity / 10 ? [{ itemId: known?.id ?? null, name: known?.name ?? need.name, amount: String(left), unit: need.unit, other: !known }] : [];

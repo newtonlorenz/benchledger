@@ -56,6 +56,15 @@ describe("the material", () => {
     const used = run({ materials: [{ itemId: "I-1", name: "PETG", amount: 60, unit: "g" }] });
     expect(materialFor(project({ files: one, needs: [need({})] }), null, [])).toMatchObject([{ itemId: "I-1", amount: "200" }]);
     expect(materialFor(project({ files: one, needs: [need({})], runs: [used] }), null, [])).toMatchObject([{ itemId: "I-1", amount: "140" }]);
+    // What failed went into the bin, so the next try takes as much again.
+    expect(materialFor(project({ files: one, needs: [need({})], runs: [{ ...used, outcome: "failed" }] }), null, [])).toMatchObject([{ amount: "200" }]);
+  });
+
+  it("counts what was used in grams when the list is in kilos, and keeps the grams", () => {
+    const used = run({ materials: [{ itemId: "I-1", name: "PETG", amount: 60, unit: "g" }] });
+    const inKilos = need({ quantity: 0.25, unit: "kg" });
+    expect(materialFor(project({ files: one, needs: [inKilos] }), null, [])).toMatchObject([{ amount: "0.25", unit: "kg" }]);
+    expect(materialFor(project({ files: one, needs: [inKilos], runs: [used] }), null, [])).toMatchObject([{ amount: "0.19", unit: "kg" }]);
   });
 
   it("has no amount when the list is for more than this, and is the spool that is loaded", () => {
