@@ -117,7 +117,8 @@ describe("one item", () => {
     const app = await openApp("/stock/I-1", { seed });
     await screen.findByRole("button", { name: "Add a photo" });
     const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (letter) => letter.charCodeAt(0));
-    await app.user.upload(screen.getByLabelText("Photo"), [new File([png], "front.png", { type: "image/png" }), new File([png, new Uint8Array(1)], "back.png", { type: "image/png" })]);
+    // The camera of a phone calls every one of them the same.
+    await app.user.upload(screen.getByLabelText("Photo"), [new File([png], "image.png", { type: "image/png" }), new File([png, new Uint8Array(1)], "image.png", { type: "image/png" })]);
     expect(await screen.findByText("M3x12 screw: 2 photos added")).toBeTruthy();
     const [first, second] = (await item(app, "M3x12 screw")).photoIds;
     await app.user.click(await screen.findByRole("button", { name: "Show first" }));

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, RotateCcw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Run } from "@benchledger/core/contract";
-import { upload } from "../api/upload.js";
+import { uploadPhoto } from "../api/upload.js";
 import { Button, say, useToast } from "../kit/index.js";
 import css from "./run-photos.module.css";
 
@@ -31,7 +31,7 @@ export function RunPhotos({ run }: { /** Nothing as long as it is not saved. Wha
     if (photo.id && run.photoIds.includes(photo.id)) return mark(photo, { state: "sent" });
     mark(photo, { state: "sending" });
     try {
-      const { id } = await upload(photo.file, { run: run.id });
+      const { id } = await uploadPhoto(photo.file, { run: run.id });
       mark(photo, { state: "sent", id });
       void client.invalidateQueries();
     } catch (error) {

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Camera, Images, X } from "lucide-react";
 import type { ProjectDetail } from "@benchledger/core/contract";
-import { upload } from "../../api/upload.js";
+import { uploadPhoto } from "../../api/upload.js";
 import { Button, Cover, Mat, Thumb, useToast } from "../../kit/index.js";
 import { titleOf } from "../../viewer/names.js";
 import { paperOf } from "./steps-sense.js";
@@ -24,7 +24,7 @@ export function StepPicture({ project, value, title, onChange, onSending }: { pr
     setShare(0);
     onSending(true);
     try {
-      onChange((await upload(file, { project: project.id }, setShare)).id);
+      onChange((await uploadPhoto(file, { project: project.id }, setShare)).id);
       void client.invalidateQueries();
     } catch (error) {
       toast.show((error as Error).message, { tone: "bad" });

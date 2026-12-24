@@ -35,6 +35,9 @@ export function upload(file: File, place: UploadPlace, onProgress?: (share: numb
   });
 }
 
+/** A photo is always one more picture. Phones call every one of them image.jpg, and the second must not take the place of the first. */
+export const uploadPhoto = (file: File, place: UploadPlace, onProgress?: (share: number) => void): Promise<BenchFile> => upload(file, { ...place, another: true }, onProgress);
+
 /** Something between here and the workshop may answer with a page of its own. That is no answer. */
 function answerIn(text: string): { result?: BenchFile; error?: { code: string; message: string } } | null {
   try {

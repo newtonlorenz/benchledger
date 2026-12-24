@@ -5,7 +5,7 @@ import { ImagePlus } from "lucide-react";
 import { STAGES } from "@benchledger/core/contract/entities";
 import type { BenchFile, OpInput, ProjectDetail } from "@benchledger/core/contract";
 import { useAct } from "../../api/hooks.js";
-import { upload } from "../../api/upload.js";
+import { uploadPhoto } from "../../api/upload.js";
 import { Button, Dialog, Mat, Select, TextArea, TextField, Thumb, say, useToast } from "../../kit/index.js";
 import { titleOf } from "../../viewer/names.js";
 import css from "./overview-forms.module.css";
@@ -68,7 +68,7 @@ function CoverPicker({ project, value, onChange }: { project: ProjectDetail; val
     if (!file) return;
     setSending(true);
     try {
-      const saved = await upload(file, { project: project.id });
+      const saved = await uploadPhoto(file, { project: project.id });
       setAdded(saved);
       onChange(saved.id);
       void client.invalidateQueries();

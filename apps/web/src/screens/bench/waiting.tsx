@@ -8,7 +8,7 @@ import { choicesIn } from "@benchledger/core/words";
 import { useAct } from "../../api/hooks.js";
 import { endOf } from "../../api/queue.js";
 import type { Decision, Waiting } from "../../api/queue.js";
-import { upload } from "../../api/upload.js";
+import { uploadPhoto } from "../../api/upload.js";
 import { useFlow } from "../../flows/index.js";
 import { Button, Cover, Mat, Menu, TextField, Who, cx, say, useToast } from "../../kit/index.js";
 import { keepEnding, shownIn } from "../../viewer/names.js";
@@ -66,7 +66,7 @@ function Question({ task, marked }: { task: Task; marked: boolean }) {
     setSending(true);
     try {
       // The request says what the photo shows. IMG_4022 does not.
-      const saved = await upload(new File([file], keepEnding(shownIn(task.title).slice(0, 80), file.name) || file.name, { type: file.type }), { another: true, ...(task.projectId ? { project: task.projectId } : {}), ...(task.itemId ? { item: task.itemId } : {}), ...(task.runId ? { run: task.runId } : {}) });
+      const saved = await uploadPhoto(new File([file], keepEnding(shownIn(task.title).slice(0, 80), file.name) || file.name, { type: file.type }), { ...(task.projectId ? { project: task.projectId } : {}), ...(task.itemId ? { item: task.itemId } : {}), ...(task.runId ? { run: task.runId } : {}) });
       save.mutate({ task: task.id, answerFile: saved.id });
     } catch (error) {
       toast.show((error as Error).message, { tone: "bad" });

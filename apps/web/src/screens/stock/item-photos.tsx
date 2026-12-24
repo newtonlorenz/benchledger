@@ -5,7 +5,7 @@ import type { Item } from "@benchledger/core/contract";
 import { useQueryClient } from "@tanstack/react-query";
 import { fileUrl } from "../../api/client.js";
 import { useAct } from "../../api/hooks.js";
-import { upload } from "../../api/upload.js";
+import { uploadPhoto } from "../../api/upload.js";
 import { Button, Cover, IconButton, Mat, Spool, cx, useToast } from "../../kit/index.js";
 import { colorOf } from "./picture.js";
 import css from "./item.module.css";
@@ -25,7 +25,7 @@ export function ItemPhotos({ item }: { item: Item }) {
     try {
       for (const file of files) {
         setShare(0);
-        const saved = await upload(file, { item: item.id }, setShare);
+        const saved = await uploadPhoto(file, { item: item.id }, setShare);
         setPicked(saved.id);
       }
       toast.show(`${item.name}: ${files.length === 1 ? "photo" : `${files.length} photos`} added`);

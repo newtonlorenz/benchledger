@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Item } from "@benchledger/core/contract";
 import { useAct, useOp } from "../api/hooks.js";
-import { upload } from "../api/upload.js";
+import { uploadPhoto } from "../api/upload.js";
 import { categoriesOf, placesOf } from "../screens/stock/find.js";
 import { told, useShowAdded, useStock } from "../screens/stock/use-stock.js";
 import { Button, say, useToast } from "../kit/index.js";
@@ -61,7 +61,7 @@ export function useStockForm({ item, name, kind, onSaved, onClose }: FormProps):
   const problems = problemsIn(draft, item);
 
   const finish = (id: string): void => {
-    if (photo) void upload(photo, { item: id }).catch((error: Error) => toast.show(error.message, { tone: "bad" })).finally(() => client.invalidateQueries());
+    if (photo) void uploadPhoto(photo, { item: id }).catch((error: Error) => toast.show(error.message, { tone: "bad" })).finally(() => client.invalidateQueries());
     onClose();
   };
   const save = useAct("save_stock", {

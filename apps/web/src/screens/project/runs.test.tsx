@@ -154,8 +154,8 @@ describe("one print", () => {
     const app = await openApp("/projects/lamp/runs/R-3", { seed: lamp });
     const { ai, user } = app;
     await screen.findByRole("button", { name: "Add photos" });
-    const photo = (name: string) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, name.length])], name, { type: "image/jpeg" });
-    await user.upload(screen.getByLabelText("Photos"), [photo("lit.jpg"), photo("unlit.jpg")]);
+    const photo = (light: number) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, light])], "image.jpg", { type: "image/jpeg" });
+    await user.upload(screen.getByLabelText("Photos"), [photo(1), photo(2)]);
     expect(await screen.findByText("2 photos added")).toBeTruthy();
     await user.click(await screen.findByRole("button", { name: "Picture 2 of 2" }));
     expect(screen.getByRole("button", { name: "Picture 2 of 2" }).getAttribute("aria-pressed")).toBe("true");

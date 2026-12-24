@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Camera } from "lucide-react";
 import type { Run } from "@benchledger/core/contract";
 import { fileUrl } from "../../api/client.js";
-import { upload } from "../../api/upload.js";
+import { uploadPhoto } from "../../api/upload.js";
 import { Button, Cover, Dialog, Mat, useToast } from "../../kit/index.js";
 import css from "./runs-pictures.module.css";
 
@@ -60,7 +60,7 @@ function usePhotos(run: Run): { sending: boolean; send: (files: readonly File[])
     setSending(true);
     try {
       // One after another: the workshop adds each photo to the run as it arrives.
-      for (const file of files) await upload(file, { run: run.id });
+      for (const file of files) await uploadPhoto(file, { run: run.id });
       toast.show(files.length === 1 ? "Photo added" : `${files.length} photos added`);
     } catch (error) {
       toast.show((error as Error).message, { tone: "bad" });

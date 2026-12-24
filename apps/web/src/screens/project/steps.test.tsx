@@ -146,6 +146,21 @@ describe("a project's build steps", () => {
     expect(window.location.pathname).toBe("/projects/lamp/steps");
   });
 
+  it("leaves the picture of one step alone when another gets a photo of the same name", async () => {
+    const seed = async (run: TestApp["ai"], bench: Bench): Promise<void> => {
+      await run("save_project", { name: "Lamp" });
+      await bench.addFile(PIXEL, { name: "image.png", project: "Lamp" }, { kind: "person", name: "You" });
+      await run("save_project", { project: "Lamp", steps: [{ title: "Cut it", file: "F-1" }, { title: "Glue it" }] });
+    };
+    const { ai, user } = await openApp("/projects/lamp/steps", { seed });
+    await user.click(await screen.findByRole("link", { name: "Glue it" }));
+    const dialog = await screen.findByRole("dialog", { name: "Step 2" });
+    await user.upload(dialog.querySelector<HTMLInputElement>("input[type=file]")!, new File([PIXEL, new Uint8Array(1)], "image.png", { type: "image/png" }));
+    await within(dialog).findByRole("button", { name: "Another photo" });
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect((await steps(ai)).map((step) => step.fileId)).toEqual(["F-1", "F-2"]));
+  });
+
   it("shows a plan or a datasheet as a link, because there is no picture of it", async () => {
     const seed = async (run: TestApp["ai"], bench: Bench): Promise<void> => {
       await run("save_project", { name: "Lamp" });
