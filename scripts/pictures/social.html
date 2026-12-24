@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The picture shown when somebody shares a link to the repository</title>
+<link rel="stylesheet" href="../../apps/web/src/styles/tokens.css">
+<style>
+  @font-face {
+    font-family: "Atkinson Hyperlegible Next Variable";
+    src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2");
+    font-weight: 200 800;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1280px; height: 640px; overflow: hidden; position: relative; padding: 64px; font: 400 34px/1.3 var(--font); color: var(--mat-ink); background-color: var(--mat);
+    background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px); background-size: 40px 40px; background-position: -1px -1px;
+  }
+  .words { width: 560px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  .name { display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 700; }
+  .name img { width: 68px; border-radius: 12px; outline: 1px solid var(--mat-line-strong); }
+  h1 { font-size: 64px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 750; text-wrap: balance; }
+  p { color: var(--mat-ink-2); font-size: 28px; }
+  .app { position: absolute; left: 680px; top: 72px; width: 960px; border-radius: 12px; }
+</style>
+<div class="words">
+  <div class="name"><img src="../../apps/web/public/mark.svg" alt="">BenchLedger</div>
+  <h1>Your workshop's memory, for you and every AI</h1>
+  <p>3D printing, CNC, electronics. Open source, on your own computer.</p>
+</div>
+<img class="app" id="app" alt="">

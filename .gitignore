@@ -16,8 +16,9 @@ backups/
 playwright-report/
 test-results/
 
-# Local design-tool cache; never source or container input.
-.impeccable/hook.cache.json
+# Local tool caches and visual evidence, which can show private projects.
+.impeccable/
+.taste-skill/
 
-# Local visual comparison evidence can contain private project content.
-.impeccable/build/
+# Leftovers of the native app that ended with version 1.0.
+/apps/mobile/

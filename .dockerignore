@@ -1,36 +1,27 @@
-.git
-.github
-.env
-.env.*
-!.env.example
-node_modules
-**/node_modules
-dist
-**/dist
-*.tsbuildinfo
-**/*.tsbuildinfo
-coverage
-**/coverage
-data
-private
-backups
-*.sqlite
-*.sqlite-*
-*.db
-*.log
-.DS_Store
-playwright-report
-test-results
-# The server image never builds or ships the Expo mobile app.
-apps/mobile
-# Not build inputs: documentation, browser tests, agent skills, local tooling.
-docs
-e2e
-skills
-.impeccable
-.claude
-.vscode
+# Only what the image is built from. Everything else stays out, including
+# anything private that happens to lie in the checkout.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.base.json
+!LICENSE
+!packages/core
+!apps/server
+!apps/web
+!skills/benchledger
+!deploy/healthcheck.mjs
 
-# Local design-tool cache; never source or container input.
-.impeccable/hook.cache.json
-.impeccable/build/
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.test.ts
+**/*.test.tsx
+**/.env*
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.log
+**/.DS_Store

@@ -1,3 +1,9 @@
+# BenchLedger on a home server.
+#
+#   docker compose -f deploy/compose.example.yml up -d
+#   docker compose -f deploy/compose.example.yml logs benchledger
+#
+# The log shows the setup code to type the first time you open it.
 services:
   benchledger:
     build:
@@ -5,57 +11,43 @@ services:
       dockerfile: deploy/Dockerfile
     image: benchledger:local
     restart: unless-stopped
+    ports:
+      # Only this machine can open it. To let phones and laptops on your network
+      # in, set BENCHLEDGER_BIND_ADDRESS to this machine's address, such as
+      # 192.168.1.20, or to 0.0.0.0 for all of them.
+      - "${BENCHLEDGER_BIND_ADDRESS:-127.0.0.1}:${BENCHLEDGER_PORT:-8792}:8792"
+    environment:
+      # Everything here is optional. See .env.example for what each one does.
+      # Inside a container BenchLedger cannot see this machine's own name, so
+      # list it here to open http://homeserver.local:8792 instead of the address.
+      BENCHLEDGER_ALLOWED_HOSTS: ${BENCHLEDGER_ALLOWED_HOSTS:-}
+      BENCHLEDGER_PUBLIC_BASE_URL: ${BENCHLEDGER_PUBLIC_BASE_URL:-}
+      BENCHLEDGER_TRUST_PROXY: ${BENCHLEDGER_TRUST_PROXY:-}
+      BENCHLEDGER_MAX_UPLOAD_BYTES: ${BENCHLEDGER_MAX_UPLOAD_BYTES:-}
+      BENCHLEDGER_MAX_STORAGE_BYTES: ${BENCHLEDGER_MAX_STORAGE_BYTES:-}
+    volumes:
+      # To use a folder of your own instead, write its full path in place of
+      # benchledger-data. It has to belong to user 10001: chown 10001:10001 <folder>
+      - benchledger-data:/var/lib/benchledger
+      # To keep full backups on another disk, add a folder there that belongs to
+      # user 10001, then run now and then:
+      #   docker compose -f deploy/compose.example.yml exec benchledger benchledger backup /backups/2026-01-31
+      # - /mnt/backups/benchledger:/backups
     init: true
     read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    tmpfs:
-      - /tmp:size=256m,mode=1777
-    environment:
-      BENCHLEDGER_HOST: 0.0.0.0
-      BENCHLEDGER_PORT: 8792
-      BENCHLEDGER_PUBLIC_BASE_URL: ${BENCHLEDGER_PUBLIC_BASE_URL:?set an exact HTTP(S) public base URL}
-      BENCHLEDGER_DATA_DIR: /var/lib/benchledger
-      BENCHLEDGER_MAX_STORAGE_BYTES: 10737418240
-      BENCHLEDGER_MAX_UPLOAD_BYTES: 104857600
-      # Set these in the private env file (see .env.example), not here:
-      # - BENCHLEDGER_ALLOWED_HOSTS: only the BENCHLEDGER_PUBLIC_BASE_URL host
-      #   and loopback names are accepted by default; any other Host gets 421.
-      #   List extra LAN IP addresses or mDNS names, comma-separated, without
-      #   scheme or port. A reverse proxy must forward the original Host
-      #   (nginx: proxy_set_header Host $host; Caddy does by default), or list
-      #   the service name it (or an external health probe) uses here.
-      # - BENCHLEDGER_TRUST_PROXY: false (default), a proxy hop count, or proxy
-      #   IPv4/IPv6 addresses/CIDRs; only behind a reverse proxy (`true` means
-      #   one hop). Invalid entries stop startup.
-      # - BENCHLEDGER_SECURE_COOKIES: leave unset to derive Secure cookies from
-      #   an https:// public base URL. Plain-HTTP access to such a server will
-      #   not keep a session unless set to false (cookies then unencrypted).
-      # - BENCHLEDGER_SESSION_SECRET: required; the placeholder is rejected.
-    env_file:
-      # Set BENCHLEDGER_ENV_FILE to an explicit private absolute path for a
-      # real deployment. The relative default keeps a local checkout demo
-      # convenient and is not a source-controlled secret.
-      - path: ${BENCHLEDGER_ENV_FILE:-../.env}
-        required: true
-    ports:
-      - "${BENCHLEDGER_BIND_ADDRESS:-127.0.0.1}:8792:8792"
-    volumes:
-      - type: bind
-        source: ${BENCHLEDGER_HOST_DATA_DIR:?set an absolute private data path}
-        target: /var/lib/benchledger
     pids_limit: 256
     mem_limit: 1g
     cpus: 1.5
-    healthcheck:
-      test: ["CMD", "node", "deploy/healthcheck.mjs"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
     logging:
       options:
         max-size: 10m
         max-file: "3"
+
+volumes:
+  benchledger-data:

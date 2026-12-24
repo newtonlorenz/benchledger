@@ -1,46 +1,50 @@
-# Base image pinned by multi-platform index digest; the tag is kept for
-# readability. Refresh both together (docker buildx imagetools inspect <tag>).
+# syntax=docker/dockerfile:1
+
+# The base image is pinned by its multi-platform digest; the tag is for people.
+# Change both together: docker buildx imagetools inspect node:<tag>
 ARG NODE_IMAGE=node:24.12.0-bookworm-slim@sha256:7326fb2dbdce998edd72140946851be64ef4a643e8715e138ca467e8e9d92c99
 
-FROM ${NODE_IMAGE} AS build
-
+# ---- manifests: enough for npm, so changing code does not reinstall packages
+FROM ${NODE_IMAGE} AS manifests
 WORKDIR /app
-COPY package.json package-lock.json .npmrc tsconfig.base.json ./
-# .dockerignore excludes apps/mobile; the server image never builds or ships it.
-COPY apps ./apps
-COPY packages ./packages
-ARG SERVER_WORKSPACES="--workspace=@benchledger/server --workspace=@benchledger/web --workspace=@benchledger/mcp --workspace=@benchledger/import-cli --workspace=packages --include-workspace-root"
-RUN npm ci ${SERVER_WORKSPACES}
-RUN npm run build:server
-RUN npm prune --omit=dev ${SERVER_WORKSPACES}
-# Stage only what the server needs at runtime: each workspace's manifest, its
-# compiled dist and any workspace-local production node_modules. Sources,
-# tests (sources and compiled), configs and the mobile app stay out of the
-# runtime image. Test files are still compiled in this stage because some
-# workspaces currently get their Node type references through them.
-RUN set -eu; \
-  mkdir -p /out; \
-  cp package.json package-lock.json /out/; \
-  cp -a node_modules /out/node_modules; \
-  for workspace in apps/server apps/web apps/mcp apps/import-cli packages/*; do \
-    mkdir -p "/out/$workspace"; \
-    cp "$workspace/package.json" "/out/$workspace/"; \
-    cp -a "$workspace/dist" "/out/$workspace/dist"; \
-    if [ -d "$workspace/node_modules" ]; then cp -a "$workspace/node_modules" "/out/$workspace/node_modules"; fi; \
-  done; \
-  find /out/apps /out/packages -path '*/node_modules' -prune -o -type f -name '*.test.*' -print | xargs -r rm -f
+COPY package.json package-lock.json .npmrc ./
+COPY packages/core/package.json packages/core/
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
 
-FROM ${NODE_IMAGE} AS runtime
+# ---- build: compiles the core, the web app and the server
+FROM manifests AS build
+RUN npm ci
+COPY tsconfig.base.json ./
+COPY packages packages
+COPY apps apps
+RUN npm run build
 
-ENV NODE_ENV=production
+# ---- packages: only what the server needs while it runs
+FROM manifests AS packages
+RUN npm ci --omit=dev --workspace=@benchledger/core --workspace=@benchledger/server
+
+# ---- the image itself
+FROM ${NODE_IMAGE}
+ENV NODE_ENV=production \
+    BENCHLEDGER_HOST=0.0.0.0 \
+    BENCHLEDGER_PORT=8792 \
+    BENCHLEDGER_DATA_DIR=/var/lib/benchledger
 WORKDIR /app
 RUN groupadd --system --gid 10001 benchledger \
-  && useradd --system --uid 10001 --gid benchledger --home-dir /nonexistent benchledger
-COPY --from=build --chown=benchledger:benchledger /out/ ./
-COPY --chown=benchledger:benchledger deploy/healthcheck.mjs ./deploy/healthcheck.mjs
-COPY --chown=benchledger:benchledger scripts/benchledger-backup.mjs ./scripts/benchledger-backup.mjs
+  && useradd --system --uid 10001 --gid benchledger --home-dir /nonexistent benchledger \
+  && install -d -o benchledger -g benchledger -m 0700 /var/lib/benchledger \
+  && printf '#!/bin/sh\nexec node /app/apps/server/dist/cli.js "$@"\n' > /usr/local/bin/benchledger \
+  && chmod 0755 /usr/local/bin/benchledger
+COPY --from=packages /app ./
+COPY --from=build /app/packages/core/dist packages/core/dist
+COPY --from=build /app/apps/server/dist apps/server/dist
+COPY --from=build /app/apps/web/dist apps/web/dist
+COPY skills skills
+COPY deploy/healthcheck.mjs deploy/
+COPY LICENSE ./
 USER benchledger
+VOLUME /var/lib/benchledger
 EXPOSE 8792
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["node", "deploy/healthcheck.mjs"]
-CMD ["node", "apps/server/dist/main.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD ["node", "deploy/healthcheck.mjs"]
+CMD ["node", "apps/server/dist/cli.js", "serve"]

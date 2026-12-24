@@ -1,52 +1,22 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Override with BENCHLEDGER_E2E_PORT / BENCHLEDGER_E2E_MOBILE_PORT when the
-// defaults are taken by another local service.
-const port = Number(process.env.BENCHLEDGER_E2E_PORT ?? 8794);
-// The mobile smoke project gets its own demo server so its writes never
-// interact with the order-dependent desktop suite (see docs/development-workflow.md).
-const mobilePort = Number(process.env.BENCHLEDGER_E2E_MOBILE_PORT ?? 8795);
-const ci = Boolean(process.env.CI);
+const phone = /phone\.spec\.ts$/u;
 
-function demoServer(serverPort: number) {
-  return {
-    command: `BENCHLEDGER_HOST=127.0.0.1 BENCHLEDGER_PORT=${serverPort} node apps/server/dist/main.js --demo`,
-    url: `http://127.0.0.1:${serverPort}/api/v1/ready`,
-    reuseExistingServer: false,
-    timeout: 120_000
-  };
-}
-
+/** Every test starts its own server on its own data (see e2e/server.ts), from the built app: run `npm run build` first. */
 export default defineConfig({
-  testDir: "./e2e",
-  // Specs share one in-memory demo workspace and rely on file-name ordering,
-  // so the desktop suite stays serial on a single worker.
-  fullyParallel: false,
-  workers: 1,
-  // One CI retry absorbs infrastructure flake; the retry records a trace.
-  retries: ci ? 1 : 0,
-  forbidOnly: ci,
-  reporter: ci
-    ? [["list"], ["html", { open: "never", outputFolder: "playwright-report" }], ["junit", { outputFile: "playwright-report/junit.xml" }]]
-    : [["list"]],
-  use: {
-    trace: ci ? "on-first-retry" : "retain-on-failure",
-    screenshot: "only-on-failure"
-  },
+  testDir: "e2e",
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
+  retries: process.env.CI ? 1 : 0,
+  forbidOnly: Boolean(process.env.CI),
+  timeout: 45_000,
+  expect: { timeout: 8_000 },
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  use: { trace: "retain-on-failure", screenshot: "only-on-failure", actionTimeout: 8_000 },
   projects: [
-    {
-      name: "desktop-chromium",
-      use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${port}` }
-    },
-    {
-      // A small read-mostly smoke subset at phone size. Many desktop specs
-      // already resize to 390px; this project checks real mobile emulation
-      // (touch, mobile user agent, device scale factor) without doubling the run.
-      name: "mobile-chromium-smoke",
-      testMatch: /zzzzzz-professional-smoke\.spec\.ts$/u,
-      grep: /an unavailable project link never opens an unrelated project/u,
-      use: { ...devices["Pixel 7"], baseURL: `http://127.0.0.1:${mobilePort}` }
-    }
-  ],
-  webServer: [demoServer(port), demoServer(mobilePort)]
+    { name: "desktop", testIgnore: phone, use: { ...devices["Desktop Chrome"], viewport: { width: 1360, height: 900 } } },
+    { name: "phone", testMatch: [phone, /screens\.spec\.ts$/u], use: { ...devices["Pixel 7"] } },
+    // Safari's engine, because that is what every iPhone browser runs on.
+    { name: "iphone", testMatch: [phone], use: { ...devices["iPhone 15"] } }
+  ]
 });
