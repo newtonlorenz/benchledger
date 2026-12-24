@@ -115,6 +115,22 @@ export async function publishedFiles(rootPath, { useGit = true } = {}) {
   return files.sort();
 }
 
+/** Those that Git knows by another spelling than the disk. macOS and Windows open them all the same, and Linux does not find them. */
+export async function misspelled(rootPath, files) {
+  const folders = new Map();
+  const isThere = async (folder, name) => {
+    if (!folders.has(folder)) folders.set(folder, readdir(join(rootPath, folder)).catch(() => []));
+    return (await folders.get(folder)).includes(name);
+  };
+  const wrong = [];
+  for (const file of files) {
+    const parts = file.split("/");
+    const found = await Promise.all(parts.map((name, depth) => isThere(parts.slice(0, depth).join("/"), name)));
+    if (found.includes(false)) wrong.push(file);
+  }
+  return wrong;
+}
+
 /** The text files among them. */
 export const collectFiles = async (rootPath, options) => (await publishedFiles(rootPath, options)).filter(isScannedTextFile);
 

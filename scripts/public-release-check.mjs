@@ -1,8 +1,8 @@
 /** Checks that what would be published is complete and safe to publish: npm run public:check */
 import { access, lstat, readFile } from "node:fs/promises";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { publishedFiles } from "./privacy-scan.mjs";
+import { misspelled, publishedFiles } from "./privacy-scan.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const findings = [];
@@ -33,6 +33,8 @@ for (const required of requiredFiles) {
 }
 
 const files = await publishedFiles(root);
+for (const file of await misspelled(root, files)) findings.push(`${file}: the disk spells this name with other capitals, so Linux would not find it. Rename it with git mv -f`);
+
 for (const file of files) {
   const name = basename(file);
   if ((await lstat(join(root, file))).isSymbolicLink()) findings.push(`${file}: symbolic links are not allowed in the public source`);
@@ -54,13 +56,16 @@ for (const [path, { license, link }] of Object.entries(lockfile.packages ?? {}))
   if (/\b(?:AGPL|GPL|SSPL)\b|Commons-Clause/iu.test(license ?? "")) findings.push(`package-lock.json: ${path} uses ${license}, which needs a review`);
 }
 
+/** Every published file and folder, spelled the way Linux needs it. */
+const published = new Set(files.flatMap((file) => file.split("/").map((_name, depth, parts) => parts.slice(0, depth + 1).join("/"))));
 for (const file of files.filter((path) => extname(path) === ".md")) {
   // Code blocks show examples, not links.
   const content = (await readText(file)).replace(/```[\s\S]*?```|`[^`\n]*`/gu, "");
   for (const [, raw] of content.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/gu)) {
     const target = decodeURIComponent(raw.trim().replace(/^<|>$/gu, "").split("#", 1)[0]);
     if (!target || /^(?:https?|mailto):/iu.test(target)) continue;
-    if (!(await exists(resolve(dirname(join(root, file)), target)))) findings.push(`${file}: links to ${target}, which does not exist`);
+    const path = normalize(join(dirname(file), target)).replace(/\/$/u, "");
+    if (path !== "." && !published.has(path)) findings.push(`${file}: links to ${target}, which is not published`);
   }
 }
 
