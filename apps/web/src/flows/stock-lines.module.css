@@ -1,0 +1,149 @@
+.list {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+}
+.typing {
+  display: grid;
+  gap: 1rem;
+}
+.typing textarea {
+  min-height: 8.5rem;
+}
+.list header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  /* The same height with the button and without it, so the list does not jump while typing. */
+  min-height: 2.25rem;
+  margin-bottom: 0.25rem;
+}
+@media (pointer: coarse) {
+  .list header {
+    min-height: calc(var(--target) + 0.25rem);
+  }
+}
+.list header button {
+  color: var(--you);
+}
+.list h2 {
+  font-size: var(--t-ui);
+  font-weight: 600;
+}
+.nothing {
+  padding: 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+}
+.list ul {
+  border-block: 1px solid var(--line);
+}
+.line + .line {
+  border-top: 1px solid var(--line);
+}
+.line > button {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.line > button:hover {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.line :is(b, i) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.line i {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  font-style: normal;
+}
+.name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.line small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+.line > button > svg {
+  grid-column: 4;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-3);
+}
+.line[data-look] > button small,
+.fix > p {
+  color: var(--you);
+  font-weight: 600;
+}
+.line small svg,
+.fix > p svg {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  vertical-align: -0.1em;
+}
+.fix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+  padding: 0.85rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+}
+.fix > p,
+.whole {
+  grid-column: 1 / -1;
+}
+/* Below the question, in line with the name. */
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 0 0.75rem 6.5rem;
+}
+.fix > button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+/* The tape goes under the name when the row is narrow. */
+@container (width < 27rem) {
+  .line > button {
+    grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  }
+  .line > button > :nth-child(3):not(svg) {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+  .line > button > svg {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  .answers {
+    padding-left: 5.5rem;
+  }
+}
+
+@container (width >= 42rem) {
+  .list {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 1.75rem;
+  }
+}

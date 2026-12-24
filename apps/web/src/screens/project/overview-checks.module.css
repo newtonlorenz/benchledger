@@ -1,0 +1,104 @@
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+}
+.title small {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.75rem 0.6rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.text h3 {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.text p {
+  margin-top: 0.1rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.answer,
+.verdict {
+  display: flex;
+  gap: 0.4rem;
+}
+.measured {
+  width: 10.5rem;
+}
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem 0.9rem;
+  max-width: 18rem;
+  font-size: var(--t-ui);
+}
+.result b {
+  min-width: 0;
+  font-weight: 600;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.mark svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  stroke-width: 2.25;
+}
+.pass,
+.mark.pass {
+  color: var(--good);
+}
+.fail,
+.mark.fail {
+  color: var(--bad);
+}
+
+@media (width < 40rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .row > button {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: -0.6rem;
+  }
+  .answer,
+  .result {
+    grid-column: 1 / -1;
+    margin-right: 0.4rem;
+  }
+  .answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .result {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .measured {
+    width: auto;
+  }
+  /* The words say it, and the field needs the room for its question. */
+  .verdict svg {
+    display: none;
+  }
+}

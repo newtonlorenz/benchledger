@@ -1,0 +1,59 @@
+.slots {
+  display: grid;
+}
+.slots li + li {
+  border-top: 1px solid var(--line);
+}
+.slots button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: var(--r-1);
+  background: none;
+  text-align: left;
+}
+.slots button:hover {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.slots button:focus-visible {
+  outline-offset: -2px;
+}
+.what {
+  min-width: 0;
+  line-height: 1.25;
+}
+.what b {
+  display: block;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.what b[data-empty] {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.what small {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.left {
+  max-width: 9rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  text-align: right;
+}
+.left[data-state] {
+  font-weight: 600;
+  color: var(--fair);
+}
+.left[data-state="out"] {
+  color: var(--bad);
+}
+.add {
+  justify-self: start;
+}

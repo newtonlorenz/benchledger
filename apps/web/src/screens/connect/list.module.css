@@ -1,0 +1,56 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.65rem 0.6rem 0.65rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+/* In a panel that has other rows as well, these line up with them. */
+.inset {
+  margin-top: 0.4rem;
+}
+.inset .row:first-child {
+  border-top: 0;
+}
+.inset .row,
+.inset .more {
+  padding-inline: 0;
+}
+.who {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+.who p {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.rename {
+  flex: 0 1 24rem;
+}
+.ask {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0.55rem 0.35rem 0;
+}
+.ask p {
+  flex: 1 1 20rem;
+  font-size: var(--t-ui);
+}
+.two {
+  display: flex;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+}
+.more {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--line);
+}

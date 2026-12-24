@@ -1,0 +1,31 @@
+.lessons {
+  display: grid;
+  gap: 0.85rem;
+}
+.lessons > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-inline: -0.6rem;
+  padding: 0.25rem 0.1rem 0.25rem 0.6rem;
+  border-radius: var(--r-2);
+}
+.lessons > li[data-open] {
+  background: var(--green-soft);
+}
+.text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.7rem;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}

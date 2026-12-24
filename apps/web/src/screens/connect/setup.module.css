@@ -1,0 +1,111 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+}
+.name {
+  flex: 0 1 14rem;
+}
+.replaced {
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+.aside {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.note {
+  max-width: 60ch;
+  margin-bottom: 1.25rem;
+}
+.farther {
+  margin-top: 1.25rem;
+}
+.farther p,
+.once p {
+  max-width: 60ch;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+/* One thing to do or to know, instead of the steps. */
+.once {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.once > div,
+.once > ol {
+  justify-self: stretch;
+}
+.once header {
+  display: grid;
+  gap: 0.35rem;
+}
+.glance {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 60ch;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+.waits {
+  padding-inline: 0.25rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+/* Looks like the choice that stands here for the other places. */
+.later h2 {
+  margin-bottom: 0.3rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.later p {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.help summary {
+  width: fit-content;
+  padding: 0.4rem 0.25rem;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.help ul {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.3rem 0.25rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.help a {
+  overflow-wrap: anywhere;
+}
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.questions {
+  display: grid;
+  gap: 0.6rem;
+}
+.skill {
+  margin-top: 1.25rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.skill kbd {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--t-small);
+  color: var(--ink);
+}

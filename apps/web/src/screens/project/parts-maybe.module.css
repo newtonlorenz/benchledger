@@ -1,0 +1,20 @@
+.maybe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+  font-size: var(--t-ui);
+}
+.maybe p {
+  flex: 1 1 14rem;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

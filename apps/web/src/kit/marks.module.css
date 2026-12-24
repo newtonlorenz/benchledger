@@ -1,0 +1,295 @@
+.tape {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.12rem 0.75rem 0.14rem 0.5rem;
+  background: var(--tape);
+  color: var(--tape-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* The torn end of a strip from a label maker. */
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 25%, calc(100% - 4px) 50%, 100% 75%, calc(100% - 4px) 100%, 0 100%);
+  vertical-align: middle;
+}
+.tapeSmall {
+  font-size: var(--t-small);
+  padding: 0.05rem 0.65rem 0.07rem 0.4rem;
+}
+.tapeLarge {
+  font-size: var(--t-title);
+  padding: 0.3rem 1.1rem 0.34rem 0.85rem;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 25%, calc(100% - 7px) 50%, 100% 75%, calc(100% - 7px) 100%, 0 100%);
+}
+.code {
+  font-size: 0.86em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mark svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  stroke-width: 2.25;
+}
+.good {
+  color: var(--good);
+}
+.fair {
+  color: var(--fair);
+}
+.bad {
+  color: var(--bad);
+}
+.coming {
+  color: var(--coming);
+}
+.you {
+  color: var(--you);
+}
+.make {
+  color: var(--make);
+}
+.muted {
+  color: var(--ink-2);
+}
+
+/* ---- laps ---- */
+.laps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+  min-width: 0;
+  --dot: 1.15rem;
+}
+.laps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding-right: 1.35rem;
+}
+.laps li:last-child {
+  padding-right: 0;
+}
+/* The track between one lap and the next. */
+.laps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  width: 0.75rem;
+  border-top: 2px solid var(--line-strong);
+}
+.laps li > span,
+.laps li > button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.laps .current > span,
+.laps .current > button {
+  font-weight: 700;
+  color: var(--ink);
+}
+/* The one being looked at is marked like an open tab. */
+.laps .shown > button {
+  color: var(--ink);
+  box-shadow: 0 0.2rem 0 -0.05rem var(--green);
+}
+.name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.laps .more {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.lap {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  color: var(--panel);
+}
+.lap svg {
+  width: 72%;
+  height: 72%;
+  stroke-width: 3.5;
+}
+.lap_works {
+  background: var(--good-fill);
+  color: #fff;
+}
+.lap_failed {
+  background: var(--bad-fill);
+  color: #fff;
+}
+.lap_needs_work {
+  background: linear-gradient(90deg, var(--fair-fill) 50%, transparent 50%);
+  box-shadow: inset 0 0 0 2px var(--fair-fill);
+}
+.lap_untested {
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+}
+.current .lap_untested {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.lapsLarge {
+  --dot: 1.75rem;
+  row-gap: 0.5rem;
+}
+.lapsLarge .name {
+  max-width: 11rem;
+}
+/* Nothing is left out of the one that is open. */
+.lapsLarge .shown .name {
+  max-width: none;
+  text-align: left;
+  white-space: normal;
+}
+.lapsLarge li {
+  padding-right: 2.6rem;
+}
+.lapsLarge li:not(:last-child)::after {
+  right: 0.45rem;
+  width: 1.7rem;
+}
+.lapsLarge li > span,
+.lapsLarge li > button {
+  min-height: var(--target);
+  gap: 0.5rem;
+  font-size: var(--t-body);
+}
+.lapsLarge li > button:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- parts bar ---- */
+.parts {
+  display: grid;
+  gap: 0.35rem;
+}
+.parts p {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.parts b {
+  color: var(--ink);
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+}
+.bar i {
+  flex-basis: 0;
+  min-width: 4px;
+}
+.bar i:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.bar i:last-child {
+  border-radius: 0 3px 3px 0;
+}
+.bar i:only-child {
+  border-radius: 3px;
+}
+.part_have {
+  background: var(--good-fill);
+}
+.part_check {
+  background: var(--fair-fill);
+}
+.part_ordered {
+  background: var(--coming-fill);
+}
+.part_decide {
+  background: var(--you-fill);
+}
+/* Your own work, still to do: a piece of the mat, with its yellow lines. */
+.part_make {
+  background: repeating-linear-gradient(115deg, var(--mat-ink) 0 1.5px, var(--mat) 1.5px 6px);
+}
+/* Nothing there yet, so the bar is hollow. */
+.part_buy {
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+
+.spool {
+  flex: none;
+}
+
+/* ---- who ---- */
+.who {
+  display: inline-flex;
+  /* Keeps its size beside longer text, and only a very long name is cut. */
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  padding: 0.08rem 0.5rem 0.1rem 0.38rem;
+  border-radius: 1rem;
+  background: light-dark(oklch(0.93 0.035 var(--hue)), oklch(0.36 0.04 var(--hue)));
+  color: light-dark(oklch(0.36 0.07 var(--hue)), oklch(0.9 0.04 var(--hue)));
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.who svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+.who span {
+  /* Sits on the line of the words around it, icon or not. */
+  align-self: baseline;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.whole {
+  white-space: normal;
+}
+.whole span {
+  max-width: none;
+}
+.person {
+  padding-inline: 0.55rem;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.whoSmall {
+  font-size: var(--t-small);
+}
+/* In rows, where a time and a button have to fit beside it. */
+.whoSmall:not(.whole) span {
+  max-width: 10rem;
+}
+.whoSmall svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}

@@ -1,0 +1,117 @@
+/* Whoever is sent here from the top of the page sees where they landed. */
+.way {
+  scroll-margin-top: 1rem;
+}
+.way:target {
+  border-color: var(--line-strong);
+}
+.way > ul,
+.way li > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.order {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 0.6rem 0.85rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.order header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-right: 0.55rem;
+}
+.order h3 {
+  min-width: 0;
+}
+.order h3 a {
+  text-decoration: none;
+}
+.order h3 a:hover {
+  text-decoration: underline;
+}
+.order header span {
+  flex: none;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.order header span[data-due] {
+  color: var(--you);
+}
+.order ul {
+  gap: 0.15rem;
+  padding-right: 0.55rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.order ul b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+.actions > button {
+  padding-inline: 0.5rem;
+}
+.actions > :nth-last-child(3):first-child {
+  grid-column: span 2;
+}
+
+.recent {
+  margin-bottom: 0.2rem;
+}
+.recent li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  min-height: 2.75rem;
+  font-size: var(--t-ui);
+}
+.recent li + li {
+  border-top: 1px solid var(--line);
+}
+.recent a {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0;
+  text-decoration: none;
+}
+.recent a:hover {
+  text-decoration: underline;
+}
+.recent small {
+  display: block;
+  overflow: hidden;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent p {
+  flex: 1 1 100%;
+}
+.recent p a {
+  color: var(--fair);
+  text-decoration: underline;
+}
+.recent span {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+
+/* The bar at the top of a phone stays where it is. */
+@media (width < 52rem) {
+  .way {
+    scroll-margin-top: 4.5rem;
+  }
+}

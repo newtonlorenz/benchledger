@@ -1,0 +1,47 @@
+.phone {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.phone b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mat {
+  padding: 1.25rem;
+}
+/* A white sticker on the mat. */
+.code {
+  width: min(100%, 11.5rem);
+  border-radius: var(--r-1);
+  background: #fff;
+  fill: #000;
+}
+.trouble summary {
+  width: fit-content;
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+.trouble ul {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.2rem 0 0.3rem 1.1rem;
+  list-style: disc;
+}
+.home {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--t-ui);
+}
+.home > div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+}
+.home dt {
+  color: var(--ink-3);
+}
+.home dd {
+  color: var(--ink);
+}

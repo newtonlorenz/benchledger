@@ -1,0 +1,168 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.columns > :only-child {
+  grid-column: 1 / -1;
+}
+.buy,
+.orders {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+/* With room to spell them out, the menu that holds the same goes. */
+.spelled {
+  display: flex;
+  gap: 0.5rem;
+}
+@media (width >= 52rem) {
+  [aria-haspopup]:has(~ .spelled) {
+    display: none;
+  }
+}
+@media (width < 52rem) {
+  .spelled {
+    display: none;
+  }
+}
+
+.by > div {
+  flex-wrap: nowrap;
+}
+
+.coming {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: var(--target);
+  font-weight: 600;
+  color: var(--coming);
+}
+.coming svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0 1.15rem 1rem;
+}
+.empty {
+  padding: 0.75rem 0 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.rows {
+  container-type: inline-size;
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.15rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.group + ul > :first-child {
+  border-top: 0;
+}
+.group label {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin-left: -1.15rem;
+  padding: 0 0.75rem 0 1.15rem;
+  margin-right: -0.75rem;
+  cursor: pointer;
+}
+.group input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  cursor: pointer;
+}
+.group h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-ui);
+}
+.group h3 a {
+  text-decoration: none;
+}
+.group h3 a:hover {
+  text-decoration: underline;
+}
+.group span {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.chosen {
+  position: sticky;
+  bottom: calc(var(--tabbar) + 0.75rem);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-3);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+}
+/* Ten things ticked are still one bar. */
+.chosen p {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--t-ui);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.chosen > div {
+  display: flex;
+  gap: 0.5rem;
+}
+.chosen > button {
+  order: 1;
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 40rem) {
+  .add button span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .chosen {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem;
+    padding: 0.4rem 0.6rem 0.6rem;
+  }
+  .chosen p {
+    padding-left: 0.4rem;
+  }
+  .chosen > button {
+    order: 0;
+  }
+  .chosen > div {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .chosen > div button {
+    padding-inline: 0.4rem;
+  }
+}

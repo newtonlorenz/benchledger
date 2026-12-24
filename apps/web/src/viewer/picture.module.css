@@ -1,0 +1,46 @@
+.picture {
+  position: relative;
+  height: 100%;
+  min-height: min(26rem, 60dvh);
+  border-radius: var(--r-3);
+  background: var(--mat-deep);
+  overflow: hidden;
+}
+.paper {
+  background: var(--mat-ink);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* Fingers zoom and slide the picture here, not the page. */
+  touch-action: none;
+  user-select: none;
+}
+.frame[data-zoomed] {
+  cursor: grab;
+}
+.frame:focus-visible {
+  outline: 2px solid var(--mat-ink);
+  outline-offset: -4px;
+}
+.paper .frame:focus-visible {
+  outline-color: var(--tape-ink);
+}
+.frame img {
+  max-width: none;
+  max-height: 100%;
+}
+.frame img[style] {
+  max-height: none;
+}
+.tools {
+  position: absolute;
+  inset: auto 0.6rem 0.6rem auto;
+  display: flex;
+  border-radius: var(--r-2);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+}

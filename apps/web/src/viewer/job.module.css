@@ -1,0 +1,87 @@
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  overflow: hidden;
+}
+.job:not(:has(> .mat)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mat {
+  align-self: stretch;
+  min-height: 20rem;
+  border-radius: 0;
+}
+.mat img {
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+}
+.facts {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  max-height: 100%;
+  padding: 1.2rem 1.35rem;
+  overflow: auto;
+}
+.job:not(:has(> .mat)) .facts {
+  max-width: 34rem;
+}
+.facts h2 {
+  font-size: var(--t-title);
+}
+.filaments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+}
+.filaments li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.filaments small {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.plates {
+  display: grid;
+}
+.plates li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.plates .filaments li {
+  display: flex;
+  padding: 0;
+  border: 0;
+}
+.plates p {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+@media (width < 40rem) {
+  .job {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .mat {
+    min-height: 15rem;
+  }
+  .facts {
+    max-height: none;
+    padding: 1rem;
+  }
+}

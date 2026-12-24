@@ -1,0 +1,118 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.main,
+.aside {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.stack {
+  display: grid;
+  gap: 0.9rem;
+}
+.stack p {
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+/* Who, how it is now, and the button that changes it. */
+.rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.75rem 0;
+}
+.rows > li:first-child {
+  padding-top: 0;
+}
+.rows > li:last-child {
+  padding-bottom: 0;
+}
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.rows > li > div:first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.rows p {
+  color: var(--ink-2);
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+.go > span {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+/* The code, and beside it how to use it. */
+.there {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.5rem;
+}
+.there > :first-child {
+  grid-row: span 2;
+}
+.there b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.stack summary {
+  width: fit-content;
+  padding: 0.3rem 0;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 1rem;
+  font-size: var(--t-ui);
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    align-items: start;
+  }
+}
+/* On a phone, what belongs to this phone comes first. */
+@media (width < 52rem) {
+  .columns {
+    gap: 1rem;
+  }
+  .main,
+  .aside {
+    display: contents;
+  }
+  .columns > .aside > :first-child {
+    order: -1;
+  }
+}
+@media (width < 40rem) {
+  .pair,
+  .there {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

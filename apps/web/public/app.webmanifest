@@ -1,0 +1,20 @@
+{
+  "name": "BenchLedger",
+  "short_name": "BenchLedger",
+  "description": "Your workshop's memory",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e7ece9",
+  "theme_color": "#17503d",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Waiting for you", "url": "/" },
+    { "name": "Stock", "url": "/stock" },
+    { "name": "Shopping", "url": "/shopping" }
+  ]
+}

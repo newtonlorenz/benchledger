@@ -1,0 +1,94 @@
+.open {
+  display: grid;
+  gap: 1.25rem;
+}
+.card {
+  display: grid;
+  padding: 0;
+  overflow: hidden;
+}
+.withPicture {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.text {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1.25rem 1.35rem 1.35rem;
+}
+.story {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--t-ui);
+}
+.story > div {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.story dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.story dt {
+  color: var(--ink-3);
+}
+.material {
+  display: block;
+}
+.story small {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.problems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.problems li {
+  padding: 0.1rem 0.6rem 0.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.recipe {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: var(--t-ui);
+}
+.recipe svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.35rem;
+  color: var(--green);
+}
+.asking {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+@media (width < 52rem) {
+  .open {
+    gap: 1rem;
+  }
+}
+@media (width < 60rem) {
+  .withPicture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .text {
+    padding: 1rem 1.15rem 1.15rem;
+  }
+}

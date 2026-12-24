@@ -1,0 +1,195 @@
+.pane {
+  display: grid;
+  gap: 1rem;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  margin-left: auto;
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+}
+.close:hover {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  container-type: inline-size;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.15rem;
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+/* The keyboard starts here after a search. There is nothing to press yet, so nothing to outline. */
+.main:focus {
+  outline: none;
+}
+.main h2 {
+  font-size: var(--t-title);
+  overflow-wrap: anywhere;
+}
+.kind {
+  margin-top: -0.35rem;
+  color: var(--ink-3);
+  font-size: var(--t-ui);
+}
+/* How many and where: the two answers people come for. The place is never cut short here. */
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+}
+.amount > span {
+  white-space: normal;
+}
+.amount strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-page);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.amount strong span {
+  display: grid;
+}
+.amount strong svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.amount b {
+  color: var(--fair);
+}
+.amount[data-low="out"] strong {
+  color: var(--bad);
+}
+.says {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+}
+.says:empty {
+  display: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.change {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.want {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+.want > div {
+  width: 14rem;
+}
+
+/* In reading order the answer comes before the picture. */
+.photos {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 0.5rem;
+}
+.mat {
+  height: 12rem;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+}
+.photo:focus-visible {
+  outline-color: var(--mat-ink);
+  outline-offset: -4px;
+}
+.camera {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  color: var(--ink);
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.strip li > button[aria-label] {
+  display: block;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: var(--r-2);
+  background: none;
+}
+.strip li > button.current {
+  border-color: var(--green);
+}
+.strip li > button > div {
+  width: 3rem;
+  height: 3rem;
+}
+
+@container (width < 31rem) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd one out would leave a hole. The first is the one most often needed. */
+  .actions > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 40rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem 1rem 1rem;
+  }
+  .photos {
+    grid-area: auto;
+  }
+  .mat {
+    height: 11rem;
+  }
+  .bare {
+    height: 6rem;
+  }
+}

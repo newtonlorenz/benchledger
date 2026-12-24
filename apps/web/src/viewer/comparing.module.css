@@ -1,0 +1,42 @@
+.comparing {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  font-size: var(--t-ui);
+}
+.comparing progress {
+  flex: 1 1 12rem;
+  height: 0.4rem;
+  accent-color: var(--green);
+}
+.sizes {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sizes th,
+.sizes td {
+  padding: 0.1rem 0 0.1rem 0.75rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.sizes th[scope="row"] {
+  padding-left: 0;
+  text-align: left;
+}
+.sizes th {
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.sizes tr:last-child > * {
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line-strong);
+}
+.sizes tr:last-child td {
+  color: var(--ink-2);
+}
+.sizes b {
+  color: var(--ink);
+}

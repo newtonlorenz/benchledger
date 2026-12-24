@@ -1,0 +1,8 @@
+.changes {
+  margin: -0.35rem 0 0.75rem;
+  padding: 0 1.15rem;
+  color: var(--ink-2);
+}
+.older {
+  justify-self: start;
+}

@@ -1,0 +1,63 @@
+/* A button among the places: the only filled thing in the bar, on the side of the thumb. */
+.add {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.05rem;
+  width: 3.5rem;
+  height: 3.1rem;
+  margin: auto 0.4rem auto 0.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-3);
+  background: var(--green);
+  color: var(--on-green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.add svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  stroke-width: 2.5;
+}
+.add:active {
+  background: var(--green-hover);
+}
+
+.list {
+  margin: 0 -0.6rem -0.6rem;
+}
+.list button {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  text-align: left;
+}
+.list button:is(:hover, :active) {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+.list svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--green);
+  stroke-width: 1.9;
+}
+.list b,
+.list small {
+  display: block;
+}
+.list small {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}

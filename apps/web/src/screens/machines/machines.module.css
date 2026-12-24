@@ -1,0 +1,60 @@
+/* Columns rather than rows, so a short card does not leave a hole beside a tall one. */
+.cards {
+  columns: 27rem 2;
+  column-gap: 1.25rem;
+}
+.card {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-right: -0.4rem;
+}
+.head h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.head a {
+  text-decoration: none;
+}
+.head a:hover {
+  text-decoration: underline;
+}
+.state {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.state[data-state="Busy"] {
+  color: var(--green);
+}
+.state[data-state="Needs repair"] {
+  color: var(--fair);
+}
+.card > button {
+  justify-self: start;
+}
+.add {
+  justify-self: start;
+}
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+@media (width < 52rem) {
+  .card {
+    margin-bottom: 1rem;
+  }
+}

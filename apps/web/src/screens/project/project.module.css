@@ -1,0 +1,24 @@
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.actions {
+  display: contents;
+}
+/* On a phone the main button takes the row, and leaves room for the dots. */
+@media (width < 52rem) {
+  :has(> .actions) {
+    flex: 1;
+  }
+  .next {
+    flex: 1;
+  }
+  /* Nothing but the dots: they go up beside the name. */
+  .alone {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    margin-top: -6rem;
+  }
+}

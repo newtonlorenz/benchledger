@@ -1,0 +1,107 @@
+.rows > li {
+  display: grid;
+  grid-template-columns: 8.25rem minmax(0, 1fr) auto 6.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  padding: 0.25rem 0;
+  font-size: var(--t-ui);
+}
+.rows > li > button {
+  justify-self: end;
+}
+.rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.rows a {
+  text-decoration: none;
+}
+.rows a:hover {
+  text-decoration: underline;
+}
+.rows li[data-undone] .said {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.who {
+  justify-self: start;
+  max-width: 100%;
+}
+/* The name of a file can be one long word. */
+.said {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.said summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.said summary::-webkit-details-marker {
+  display: none;
+}
+.said summary svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+}
+.said[open] summary svg {
+  rotate: 180deg;
+}
+.said ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.2rem 0 0.35rem;
+  color: var(--ink-2);
+}
+.said a {
+  display: inline-block;
+}
+.said ul + a {
+  margin-bottom: 0.35rem;
+  text-decoration: underline;
+}
+.rows > li[aria-current] {
+  margin-inline: -0.65rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--r-2);
+}
+/* While a line is open, the name and the time stay beside its first words. */
+@media (width >= 40rem) {
+  .rows > li:has([open]) {
+    align-items: baseline;
+  }
+}
+.when {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.all {
+  font-size: 0.875rem;
+}
+
+@media (width < 40rem) {
+  .rows > li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.6rem;
+    padding: 0.5rem 0;
+  }
+  .rows .said {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .rows > li > button {
+    margin: -0.25rem -0.65rem -0.25rem 0;
+  }
+}
+/* A finger gets the whole height of the line. */
+@media (pointer: coarse) {
+  .said summary,
+  .said > a {
+    padding-block: 0.3rem 0.6rem;
+  }
+}

@@ -1,0 +1,62 @@
+.drawing {
+  --apart: 1;
+  width: 100%;
+  height: 100%;
+  stroke: var(--mat-ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.drawing[data-step="1"] {
+  --apart: 0.5;
+}
+.drawing[data-step="2"] {
+  --apart: 0;
+}
+.drawing g {
+  transition: transform 180ms ease-out;
+}
+.drawing path,
+.drawing ellipse {
+  fill: var(--mat);
+}
+.drawing .side {
+  fill: var(--mat-deep);
+}
+.drawing .rim {
+  stroke: none;
+}
+.drawing .line {
+  fill: none;
+}
+.drawing .fine {
+  fill: none;
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.drawing .axes path {
+  fill: none;
+  stroke-width: 0.7;
+  stroke-dasharray: 5 2 1 2;
+  opacity: 0.55;
+}
+/* Assembled, there is no axis left to show. */
+.drawing[data-step="2"] .axes {
+  opacity: 0;
+}
+.board {
+  transform: translateY(calc(var(--apart) * -34px));
+}
+.lid {
+  transform: translateY(calc(var(--apart) * -76px));
+}
+.screws {
+  transform: translateY(calc(var(--apart) * -112px));
+}
+.shaft {
+  stroke-width: 2.4;
+}
+/* Driven home, only the head shows. */
+.drawing[data-step="2"] .shaft {
+  opacity: 0;
+}

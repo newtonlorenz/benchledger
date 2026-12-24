@@ -1,0 +1,70 @@
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.recipe[data-open] {
+  outline: 0.6rem solid var(--green-soft);
+  border-radius: 1px;
+  background: var(--green-soft);
+}
+.recipe h3 {
+  overflow-wrap: anywhere;
+}
+.recipe h3 a {
+  text-decoration: none;
+}
+.recipe h3 a:hover {
+  text-decoration: underline;
+}
+.recipe header p,
+.none,
+.note {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.recipe dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+  gap: 0.6rem 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+}
+.recipe .long {
+  /* A name of a plate or a bit reads better on one line than down a narrow column. */
+  grid-column: span 2;
+}
+.recipe dt {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.recipe dd {
+  font-size: var(--t-ui);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.recipe footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+.recipe footer p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}

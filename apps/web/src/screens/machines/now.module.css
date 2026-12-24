@@ -1,0 +1,115 @@
+.now {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+}
+.job {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.progress {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.finish {
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
+}
+/* On a wide page the button sits beside the job, not across the whole of it. */
+@container (width > 40rem) {
+  .job:has(.finish) {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+  }
+  .finish {
+    grid-column: auto;
+  }
+}
+.asking {
+  grid-template-rows: auto auto;
+  row-gap: 0.4rem;
+}
+.asking .picture {
+  grid-row: 1 / 3;
+}
+.picture {
+  width: 6rem;
+  height: 4.5rem;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+}
+.title {
+  line-height: 1.3;
+}
+.title a {
+  font-weight: 700;
+}
+.title span,
+.job small {
+  color: var(--ink-2);
+}
+.job small {
+  font-size: 0.875rem;
+}
+.job progress {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+  overflow: hidden;
+}
+.job progress::-webkit-progress-bar {
+  background: none;
+}
+.job progress::-webkit-progress-value {
+  background: var(--green);
+}
+.job progress::-moz-progress-bar {
+  background: var(--green);
+}
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  font-size: var(--t-ui);
+}
+.next p {
+  min-width: 0;
+}
+.next span {
+  margin-right: 0.35rem;
+  font-weight: 700;
+}
+.next small,
+.more {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+
+@media (width < 40rem) {
+  .job {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .picture {
+    width: 4.5rem;
+    height: 3.75rem;
+  }
+  .asking {
+    row-gap: 0.6rem;
+  }
+  .asking .picture {
+    grid-row: 1;
+  }
+  .asking > [role="group"] {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,121 @@
+/* On screen a millimetre is a share of the frame. On paper it is a millimetre. */
+.frame {
+  container-type: inline-size;
+  width: min(100%, 46rem);
+  margin-inline: auto;
+}
+.frame.single {
+  width: min(100%, calc(var(--page-w) * 6px));
+  margin-inline: 0;
+}
+.sheet {
+  --mm: calc(100cqi / var(--page-w));
+  position: relative;
+  width: 100%;
+  height: calc(var(--page-h) * var(--mm));
+  overflow: hidden;
+  /* Paper is white whatever the room is like. */
+  color-scheme: only light;
+  background: #fff;
+  color: #000;
+  box-shadow: var(--shadow-float);
+}
+.single .sheet {
+  border-radius: calc(1 * var(--mm));
+}
+.slot {
+  position: absolute;
+  background: var(--tape);
+  color: var(--tape-ink);
+}
+.free {
+  position: absolute;
+  border: 1px dashed var(--line-strong);
+}
+.frame:not(.single) .sheet:not([data-cut]) :is(.slot, .free) {
+  border-radius: calc(1.5 * var(--mm));
+}
+.sheet[data-cut] .slot {
+  outline: calc(0.15 * var(--mm)) dashed currentColor;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.label > svg {
+  flex: none;
+}
+.label path {
+  fill: currentColor;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.under {
+  display: flex;
+  align-items: baseline;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.under[data-stacked] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.under[data-stacked] > .place {
+  margin-top: 0.35em;
+  border: 0.1em solid;
+  border-radius: 0.2em;
+  padding: 0 0.4em;
+}
+.place {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+@media screen {
+  .frame {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 46rem auto 60rem;
+  }
+  .frame.single {
+    contain-intrinsic-size: auto 20rem auto 12rem;
+  }
+}
+
+@media print {
+  .frame,
+  .frame.single {
+    container-type: normal;
+    width: auto;
+    margin: 0;
+  }
+  .frame:not(:last-child) {
+    break-after: page;
+  }
+  .sheet {
+    --mm: 1mm;
+    width: calc(var(--page-w) * 1mm);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .slot {
+    background: none;
+    color: #000;
+  }
+  .free {
+    display: none;
+  }
+}

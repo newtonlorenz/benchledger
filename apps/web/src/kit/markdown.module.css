@@ -1,0 +1,64 @@
+.markdown {
+  display: grid;
+  gap: 0.65em;
+  max-width: 72ch;
+}
+.markdown h4 {
+  margin-top: 0.3em;
+  font-size: 1em;
+  font-weight: 700;
+}
+.markdown ul,
+.markdown ol {
+  display: grid;
+  gap: 0.25em;
+  padding-left: 1.35em;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li::marker {
+  color: var(--ink-3);
+}
+.markdown code {
+  padding: 0.08em 0.35em;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+.markdown pre {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+  overflow-x: auto;
+}
+.markdown pre code {
+  padding: 0;
+  background: none;
+}
+.markdown blockquote {
+  margin: 0;
+  color: var(--ink-2);
+  font-style: italic;
+}
+/* I-7 stays in one piece at the end of a line. */
+.code {
+  white-space: nowrap;
+}
+.scroll {
+  overflow-x: auto;
+}
+.markdown table {
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+.markdown th,
+.markdown td {
+  padding: 0.35em 1em 0.35em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}

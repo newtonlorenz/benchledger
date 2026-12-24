@@ -1,0 +1,48 @@
+.box textarea {
+  min-height: 14rem;
+}
+.which {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+.rows li {
+  display: grid;
+  grid-template: "amount unit name spec remove" auto "note note note note note" auto / 4.75rem 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 0.4rem;
+  padding: 0.3rem 0;
+}
+.amount {
+  grid-area: amount;
+}
+.unit {
+  grid-area: unit;
+}
+.name {
+  grid-area: name;
+}
+.spec {
+  grid-area: spec;
+}
+.rows button {
+  grid-area: remove;
+}
+.note {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.rows .note {
+  grid-area: note;
+  padding: 0.2rem 0 0.1rem;
+}
+
+@media (width < 40rem) {
+  .rows li {
+    grid-template: "name name name remove" auto "amount unit spec spec" auto "note note note note" auto / 4.5rem 4.25rem minmax(0, 1fr) auto;
+    gap: 0.35rem 0.4rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+  }
+}

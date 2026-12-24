@@ -1,0 +1,77 @@
+.mat {
+  min-height: 100dvh;
+  border-radius: 0;
+}
+.arrival {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  align-items: center;
+  gap: 4rem;
+  width: 100%;
+  max-width: 72rem;
+  padding: 2rem;
+}
+.made {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  transition: transform 180ms ease-out;
+}
+/* Assembled it is half as tall, so it moves up to stay level with the sheet. */
+.made[data-step="2"] {
+  transform: translateY(-4rem);
+}
+.made > svg {
+  height: min(30rem, 62dvh);
+}
+.sheet {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border-radius: var(--r-3);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+@media (width < 52rem) {
+  .mat {
+    place-items: stretch;
+    background-size: 7.5rem 7.5rem, 7.5rem 7.5rem, 1.5rem 1.5rem, 1.5rem 1.5rem;
+  }
+  .arrival {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .made {
+    grid-template-columns: auto minmax(0, auto);
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 1rem;
+  }
+  .made > svg {
+    width: auto;
+    height: 8.5rem;
+    transition: transform 180ms ease-out;
+  }
+  .made[data-step="2"] {
+    transform: none;
+  }
+  .made[data-step="2"] > svg {
+    transform: translateY(-1.1rem);
+  }
+  /* A whole name matters more than large letters. */
+  .made > span {
+    font-size: var(--t-body);
+  }
+  .sheet {
+    align-content: start;
+    align-self: stretch;
+    padding: 1.4rem 1.15rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1rem 1rem 0 0;
+  }
+}

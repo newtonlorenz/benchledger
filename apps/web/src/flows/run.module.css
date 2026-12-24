@@ -1,0 +1,209 @@
+/* ---- the form ---- */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+.file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+}
+.file > button {
+  /* Beside the field, below its label. */
+  margin-top: 1.56rem;
+}
+.add {
+  justify-self: start;
+}
+
+.used {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.used legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.used p {
+  margin-bottom: 0.6rem;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.fold {
+  border-top: 1px solid var(--line);
+}
+.fold:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.fold summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.9rem;
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary b {
+  font-size: var(--t-ui);
+}
+.fold summary span {
+  overflow: hidden;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fold summary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+  transition: rotate 140ms;
+}
+.fold[open] summary svg {
+  rotate: 180deg;
+}
+.fold[open] summary span {
+  /* The fields below say it now. */
+  visibility: hidden;
+}
+.fold > div {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0 1.15rem;
+}
+
+/* ---- materials ---- */
+.materials {
+  display: grid;
+  gap: 0.6rem;
+}
+.material {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem auto;
+  align-items: end;
+  gap: 0.35rem 0.6rem;
+}
+/* What is wrong stands under the field, and must not push it out of its row. */
+.material:has([aria-invalid="true"]) {
+  align-items: start;
+}
+.whole,
+.left {
+  grid-column: 1 / -1;
+}
+.left {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.left[data-short] {
+  font-weight: 600;
+  color: var(--fair);
+}
+
+/* ---- settings ---- */
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.newKnob {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.lessons {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.lessons li {
+  display: flex;
+  gap: 0.6rem;
+}
+.lessons b {
+  color: var(--ink);
+}
+.lessons svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.35rem;
+  color: var(--green);
+}
+
+@media (width < 40rem) {
+  .newKnob {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .newKnob button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The best recipe, taken with one press. */
+.recipe {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  font-size: var(--t-ui);
+}
+.recipe label {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.6rem 0 0.6rem 0.85rem;
+  cursor: pointer;
+}
+.recipe button {
+  flex: none;
+}
+.recipe:has(:checked) {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.recipe:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.recipe input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--green);
+}
+.recipe input:focus-visible {
+  outline: none;
+}
+.recipe small {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}

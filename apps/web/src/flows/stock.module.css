@@ -1,0 +1,190 @@
+.flow {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* ---- one, with details ---- */
+.form {
+  display: grid;
+  gap: 1.1rem;
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.whole {
+  grid-column: 1 / -1;
+}
+.place > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.3rem;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+.place button {
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.known {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-2);
+  background: var(--green-soft);
+}
+.volume {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.3rem;
+}
+.volume > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.volume > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.volume > p {
+  color: var(--bad);
+  font-size: 0.875rem;
+}
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--target);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+  transition: rotate 120ms;
+}
+.more[open] summary svg {
+  rotate: 90deg;
+}
+.more > .fields {
+  margin-top: 0.6rem;
+}
+.photo {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.photo img {
+  display: block;
+  width: 9rem;
+  height: 7rem;
+  object-fit: contain;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target);
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pick:hover {
+  border-color: var(--ink-3);
+}
+.pick:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pick svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.specs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+.specs > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-left: -0.7rem;
+}
+.spec {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.color {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--target);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.color input {
+  appearance: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.color input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.color input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+.color input::-moz-color-swatch {
+  border: 3px solid var(--panel);
+  border-radius: 50%;
+}
+.color small {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+@container (width >= 42rem) {
+  .fields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .fields > * {
+    grid-column: span 2;
+  }
+  .fields > :is(.whole, .known, .photo, .specs) {
+    grid-column: 1 / -1;
+  }
+  .volume {
+    grid-column: span 4;
+  }
+}

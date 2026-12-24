@@ -1,0 +1,229 @@
+.labels {
+  display: block;
+  min-height: 100dvh;
+}
+.desk {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+.choices {
+  display: grid;
+  gap: 1.25rem;
+}
+.picker {
+  display: grid;
+  gap: 0.75rem;
+}
+.picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+.picker h2 {
+  font-size: var(--t-lead);
+}
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-height: 18rem;
+  overflow: auto;
+}
+.chosen li {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  max-width: 100%;
+  padding-left: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--panel);
+  font-size: var(--t-ui);
+}
+.chosen li > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chosen button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+}
+.chosen button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.offers {
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--panel);
+}
+.offers li + li {
+  border-top: 1px solid var(--line);
+}
+.offers button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.offers button:hover {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.offers svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-3);
+}
+.offers small {
+  color: var(--ink-2);
+}
+.quiet {
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+}
+.address {
+  display: grid;
+  gap: 0.85rem;
+}
+.address summary {
+  width: fit-content;
+  padding: 0.5rem 0;
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+  cursor: pointer;
+}
+.address summary:hover {
+  color: var(--ink);
+}
+.address details p {
+  font-size: var(--t-ui);
+}
+.warning {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-2);
+  background: var(--you-soft);
+  font-size: var(--t-ui);
+}
+.warning svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  color: var(--you);
+}
+.tapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.tapes li {
+  max-width: 100%;
+}
+.tapes button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--target);
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+}
+.tapes button:hover,
+.tapes button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.tapes button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+/* In the corner, so that the tags beside it stay where they are. */
+.tapes svg {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0.15rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--panel);
+}
+.preview {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--r-3);
+  background-color: var(--mat);
+  background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+.preview ol {
+  display: grid;
+  gap: 1.5rem;
+}
+/* An empty label, waiting for its name. */
+.preview > p {
+  display: grid;
+  align-content: center;
+  width: min(100%, 24rem);
+  min-height: 9rem;
+  padding: 1.25rem;
+  border: 2px dashed var(--mat-line-strong);
+  border-radius: var(--r-2);
+  color: var(--mat-ink);
+}
+.preview ol[data-single] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (width >= 60rem) {
+  .desk {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+  .choices {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+@media print {
+  .labels div:has(> .desk) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .labels header:has(+ .desk),
+  .choices {
+    display: none;
+  }
+  .desk,
+  .preview,
+  .preview ol,
+  .preview ol[data-single] {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+}

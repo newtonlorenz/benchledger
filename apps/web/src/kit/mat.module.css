@@ -1,0 +1,67 @@
+.mat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background-color: var(--mat);
+  /* Fine lines every centimetre, heavier ones every five, like the real thing. */
+  background-image:
+    linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size:
+    calc(var(--cm) * 5) calc(var(--cm) * 5),
+    calc(var(--cm) * 5) calc(var(--cm) * 5),
+    var(--cm) var(--cm),
+    var(--cm) var(--cm);
+  background-position: -1px -1px;
+  color: var(--mat-ink);
+}
+.numbers {
+  position: absolute;
+  inset: auto 0 0.15rem;
+  height: 1rem;
+  font-size: 0.6875rem;
+  color: var(--mat-ink);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.numbers i {
+  position: absolute;
+  translate: 0.25rem 0;
+  font-style: normal;
+}
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.photo {
+  object-fit: cover;
+}
+.noThumb {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  height: 100%;
+  color: var(--mat-ink-2);
+}
+.noThumb svg {
+  width: clamp(1.4rem, 30%, 2.6rem);
+  height: auto;
+  stroke-width: 1.4;
+}
+.noThumb small {
+  font-size: var(--t-small);
+}
+.outline {
+  width: 100%;
+  height: 100%;
+  stroke: var(--mat-ink);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}

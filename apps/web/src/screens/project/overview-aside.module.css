@@ -1,0 +1,150 @@
+.all {
+  font-size: 0.875rem;
+}
+.parts {
+  margin-top: 0.75rem;
+}
+.parts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.parts li > span {
+  flex: none;
+  margin-top: 0.1rem;
+}
+.parts a {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-ui);
+  text-decoration: none;
+}
+.parts a:hover {
+  text-decoration: underline;
+}
+.parts small {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.goal {
+  font-size: var(--t-ui);
+}
+
+.worth li + li {
+  border-top: 1px solid var(--line);
+}
+.worth a,
+.worth button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: max(2.5rem, var(--target));
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-ui);
+  text-align: left;
+  text-decoration: none;
+}
+.worth a:hover,
+.worth button:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+}
+.worth svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+}
+.whole {
+  margin: 0.25rem 0 0 -0.6rem;
+}
+.signed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  margin-top: 0.6rem;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.places {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  overflow: hidden;
+}
+.places li + li {
+  border-top: 1px solid var(--line);
+}
+.places a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.4rem 0.75rem 0.4rem 1.15rem;
+  text-decoration: none;
+}
+.places a:active {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.places a:focus-visible {
+  outline-offset: -2px;
+}
+.places span {
+  flex: 1;
+  font-size: var(--t-ui);
+  text-align: right;
+  color: var(--ink-2);
+}
+.places svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+}
+
+.then li,
+.files li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--target);
+  font-size: var(--t-ui);
+}
+.then li {
+  justify-content: space-between;
+}
+.then li + li,
+.files li + li {
+  border-top: 1px solid var(--line);
+}
+.then b {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.files li > div {
+  flex: none;
+  width: 2.75rem;
+  height: 2.1rem;
+}
+.files a {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--target);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.files a:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,58 @@
+.picker {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+  width: 100%;
+}
+.offered {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+.offered li {
+  max-width: 100%;
+}
+.offered button {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--target);
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+}
+.offered button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+/* What is in your hand right now. */
+.away {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.away b {
+  display: block;
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.away small {
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+}
+
+/* The message about the last one must not cover the tags for the next. */
+@media (width < 52rem) {
+  .away + .picker {
+    padding-bottom: 4.5rem;
+  }
+}

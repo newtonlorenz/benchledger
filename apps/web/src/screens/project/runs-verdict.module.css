@@ -1,0 +1,15 @@
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (width < 40rem) {
+  .verdict {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .verdict button {
+    padding-inline: 0.4rem;
+  }
+}
