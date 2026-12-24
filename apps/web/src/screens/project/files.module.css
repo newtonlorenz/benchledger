@@ -1,0 +1,301 @@
+.group,
+.past {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+.find {
+  width: 16rem;
+}
+.missing {
+  color: var(--ink-2);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.title span,
+.past summary > span {
+  font-size: var(--t-ui);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+/* The past, folded: one line that says what is inside. */
+.past + .past {
+  margin-top: -1rem;
+}
+.past summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.past summary::-webkit-details-marker,
+.older summary::-webkit-details-marker {
+  display: none;
+}
+.past summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.past summary svg,
+.older summary svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+  rotate: -90deg;
+  transition: rotate 120ms;
+}
+.past[open] > summary svg,
+.older[open] > summary svg {
+  rotate: 0deg;
+}
+.past > ul {
+  margin-top: 0.85rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14.5rem, 100%), 1fr));
+  gap: 1rem;
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template: "mat mat" auto "name menu" auto "facts facts" 1fr "ask ask" auto "older older" auto / minmax(0, 1fr) auto;
+  align-content: start;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 16rem;
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.row:hover {
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+.cardMat {
+  grid-area: mat;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--r-3) - 1px) calc(var(--r-3) - 1px) 0 0;
+}
+.sign {
+  position: absolute;
+  inset: auto auto 0.5rem 0.5rem;
+  padding: 0.1rem 0.5rem 0.15rem;
+  border-radius: var(--r-1);
+  background: var(--panel);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+.card > .name {
+  grid-area: name;
+  padding: 0.65rem 0 0 0.9rem;
+}
+.card > .rename {
+  position: relative;
+  z-index: 1;
+  grid-area: name / name / name / menu;
+  padding: 0.65rem 0.65rem 0.3rem;
+}
+.row .rename {
+  position: relative;
+  z-index: 1;
+  max-width: 28rem;
+}
+/* Only for a photo that is still called what the camera called it. */
+.ask {
+  position: relative;
+  z-index: 1;
+  grid-area: ask;
+  justify-self: start;
+  min-height: var(--target);
+  margin: -0.75rem 0 0.1rem;
+  padding: 0 0.9rem;
+  border: 0;
+  background: none;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.card .facts {
+  grid-area: facts;
+  margin: 0;
+  padding: 0 0.9rem 0.75rem;
+}
+.link {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.card .link {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The whole card or row opens the file, without wrapping everything in one link. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.card:has(.link:focus-visible),
+.row:has(.link:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.facts {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.failed {
+  color: var(--bad);
+}
+/* These have jobs of their own, so they sit above the link. */
+.menu,
+.older {
+  position: relative;
+  z-index: 1;
+}
+.card .menu {
+  grid-area: menu;
+  /* Taller than a one-line name. The size under it should not move down for that. */
+  margin-bottom: -1rem;
+  padding: 0.35rem 0.35rem 0 0;
+}
+
+.rows {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template: "icon text facts when menu" auto "none older older older older" auto / 1.4rem minmax(0, 1fr) minmax(6rem, 13rem) 6.5rem auto;
+  align-items: center;
+  column-gap: 0.85rem;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.4rem 0.35rem 1rem;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.row > svg {
+  grid-area: icon;
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--ink-3);
+}
+.rowText {
+  grid-area: text;
+  min-width: 0;
+}
+.note {
+  overflow: hidden;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .facts {
+  grid-area: facts;
+  margin: 0;
+}
+.when {
+  grid-area: when;
+  font-size: var(--t-ui);
+  color: var(--ink-3);
+}
+.row .menu {
+  grid-area: menu;
+}
+.rest {
+  justify-self: start;
+}
+
+.older {
+  grid-area: older;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.card .older {
+  padding: 0 0.9rem 0.6rem 0.75rem;
+}
+.older summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: var(--target);
+  cursor: pointer;
+  list-style: none;
+}
+.older li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  padding: 0.3rem 0 0.3rem 1.4rem;
+}
+.older a {
+  font-weight: 600;
+}
+
+/* Over everything: wherever it is let go, it lands here. */
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--mat-ink);
+  background: color-mix(in oklab, var(--mat) 88%, transparent);
+  color: var(--mat-ink);
+  pointer-events: none;
+}
+.drop p {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  font-size: var(--t-title);
+  font-weight: 700;
+}
+
+@media (width < 40rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .card > .name {
+    padding-left: 0.7rem;
+  }
+  .card .facts,
+  .ask {
+    padding-inline: 0.7rem;
+  }
+  .row {
+    grid-template: "icon text menu" auto "none facts menu" auto "none older older" auto / 1.4rem minmax(0, 1fr) auto;
+    padding-left: 0.85rem;
+  }
+  .row .when {
+    display: none;
+  }
+}

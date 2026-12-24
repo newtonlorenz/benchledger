@@ -1,0 +1,49 @@
+.pictures {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  height: 100%;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pair {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  min-height: 0;
+}
+.pair figure {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+}
+.pair figure > div {
+  min-height: 0;
+}
+.pair figcaption {
+  position: absolute;
+  inset: 0.5rem auto auto 0.5rem;
+  padding: 0.1rem 0.5rem 0.15rem;
+  border-radius: var(--r-1);
+  background: var(--mat-deep);
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--mat-ink);
+  pointer-events: none;
+}
+/* A phone held upright has more room above and below than beside. */
+@media (orientation: portrait) {
+  .pair {
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+@media (width < 40rem) {
+  .bar {
+    padding: 0 0.6rem 0.6rem;
+  }
+}

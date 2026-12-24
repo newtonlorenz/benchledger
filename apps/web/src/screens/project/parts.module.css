@@ -1,0 +1,51 @@
+.column {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.add {
+  display: flex;
+  gap: 0.5rem;
+}
+.add > :first-child {
+  flex: 1;
+  max-width: 26rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.group {
+  container: parts / inline-size;
+}
+/* A list without a heading begins at the edge. */
+.group:has(> ul:first-child) {
+  padding-top: 0.25rem;
+}
+.group > ul:first-child > li:first-child {
+  border-top: 0;
+}
+.more {
+  padding: 0.4rem 0.6rem 0.4rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 52rem) {
+  .column,
+  .columns {
+    gap: 1rem;
+  }
+}
+@media (width < 40rem) {
+  .add > :first-child {
+    max-width: none;
+  }
+}

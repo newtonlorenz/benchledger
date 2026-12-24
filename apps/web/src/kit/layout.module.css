@@ -1,0 +1,238 @@
+.page {
+  display: grid;
+  /* So that one long word breaks and does not make the page wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.6rem 1.75rem 3rem;
+}
+.wide {
+  max-width: 100rem;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.top > div:first-child {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+/* Single words are hard to hit, so a finger gets room around them. */
+@media (pointer: coarse) {
+  .back,
+  .panelHead > a {
+    margin-block: -0.75rem;
+    padding-block: 0.75rem;
+  }
+  .back {
+    margin-bottom: -0.45rem;
+  }
+  .panelHead > a {
+    margin-right: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+}
+.line {
+  max-width: 70ch;
+  margin-top: 0.3rem;
+  font-size: var(--t-lead);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel {
+  min-width: 0;
+  padding: 1rem 1.15rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  margin-bottom: 0.6rem;
+}
+.panelHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.flush {
+  padding-inline: 0;
+  padding-bottom: 0.25rem;
+}
+.flush > .panelHead {
+  padding-inline: 1.15rem;
+}
+.toneYou {
+  border-color: color-mix(in oklab, var(--you-fill) 45%, var(--line));
+}
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-2);
+}
+.toneYou .count,
+.countYou {
+  background: var(--you-fill);
+  color: var(--on-you);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: -0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-bottom: 3px solid transparent;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tab[aria-current] {
+  border-color: var(--green);
+  color: var(--ink);
+}
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+/* High contrast shows borders that are meant to be clear, and then every tab looks like the open one. */
+@media (forced-colors: active) {
+  .tab:not([aria-current]) {
+    border-color: Canvas;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  max-width: 34rem;
+  padding: 0.5rem 0;
+}
+.empty > :is(h2, h3) {
+  font-size: var(--t-body);
+}
+.empty p {
+  color: var(--ink-2);
+}
+.empty > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.empty > svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--ink-3);
+  stroke-width: 1.5;
+}
+.flush .empty {
+  padding: 0.25rem 1.15rem 0.9rem;
+}
+
+.waiting {
+  display: grid;
+  gap: 0.6rem;
+}
+.waiting i {
+  border-radius: var(--r-2);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+.flush .waiting {
+  padding: 0 1.15rem 0.9rem;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.facts {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--t-ui);
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 34%) 1fr;
+  gap: 0.75rem;
+  padding: 0.32rem 0;
+}
+.facts dt {
+  color: var(--ink-3);
+}
+.facts dd {
+  min-width: 0;
+  font-weight: 600;
+}
+
+@media (width < 52rem) {
+  .page {
+    gap: 1rem;
+    /* Room for a message under the last row, so it never lies on a button. */
+    padding: 1rem 1rem calc(var(--tabbar) + 5rem);
+  }
+  .line {
+    font-size: var(--t-body);
+  }
+  /* The main button takes the whole row. Three dots alone stay beside the title. */
+  .topActions {
+    flex: 1;
+  }
+  .top:has(> .topActions > [aria-haspopup]:first-child) {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .top:has(> .topActions > [aria-haspopup]:first-child) > .topActions {
+    flex: none;
+  }
+  .tabs {
+    margin-inline: -1rem;
+    padding-inline: 0.25rem;
+  }
+}

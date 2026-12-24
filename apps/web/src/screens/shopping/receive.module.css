@@ -1,0 +1,30 @@
+.lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.lines b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lines span {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.85rem 1.15rem 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (width < 52rem) {
+  .actions > :last-child {
+    flex: 1;
+  }
+}

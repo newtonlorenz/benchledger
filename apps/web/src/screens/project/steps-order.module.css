@@ -1,0 +1,59 @@
+.order li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.3rem 1.15rem;
+}
+.order li + li {
+  border-top: 1px solid var(--line);
+}
+.order b {
+  width: 1.75rem;
+  color: var(--ink-3);
+}
+.order li[data-held] {
+  position: relative;
+  z-index: 1;
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+/* Only while one is held: when it lands, everything is in its place at once. */
+.order:has([data-held]) li:not([data-held]) {
+  transition: translate 140ms;
+}
+.grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  min-height: 2.75rem;
+  margin-left: -0.6rem;
+  color: var(--ink-3);
+  cursor: grab;
+  /* Only here: everywhere else a finger still scrolls. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.grip:hover {
+  color: var(--ink);
+}
+.order:has([data-held]) {
+  cursor: grabbing;
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.done {
+  position: sticky;
+  bottom: var(--tabbar);
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1.15rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}

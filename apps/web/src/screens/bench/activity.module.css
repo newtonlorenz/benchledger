@@ -1,0 +1,4 @@
+.newest {
+  justify-self: start;
+  font-size: var(--t-ui);
+}

@@ -1,5 +1,8 @@
 # BenchLedger mobile privacy policy
 
+This is about the phone app for BenchLedger 0.x, which is retired. BenchLedger 1.0
+has no phone app: it opens in your phone's browser and talks only to your own server.
+
 Effective date: 11 November 2026 (previous version: 14 September 2026)
 
 BenchLedger for iPhone and Android connects to a BenchLedger server that you

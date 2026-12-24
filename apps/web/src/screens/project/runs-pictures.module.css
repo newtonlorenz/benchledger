@@ -1,0 +1,63 @@
+.pictures {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.stage {
+  min-height: 18rem;
+  border-radius: 0;
+}
+.stage img {
+  position: absolute;
+  inset: 0;
+}
+.stage svg {
+  max-height: 12rem;
+}
+.enlarge {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.enlarge:focus-visible {
+  outline: 2px solid var(--mat-ink);
+  outline-offset: -6px;
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+}
+.small {
+  width: 3.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-1);
+  overflow: hidden;
+}
+.small > div {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.small[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--green);
+}
+.large {
+  display: block;
+  max-width: 100%;
+  /* The whole picture at once, below the name in the dialog. */
+  max-height: calc(100dvh - 9rem);
+  margin-inline: auto;
+}
+
+@media (width < 40rem) {
+  .stage {
+    min-height: 14rem;
+  }
+}

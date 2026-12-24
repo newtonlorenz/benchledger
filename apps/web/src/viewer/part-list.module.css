@@ -1,0 +1,103 @@
+.list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 0.75rem 0 0;
+  border-left: 1px solid var(--line);
+}
+.list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.9rem;
+}
+.list > :not(ul) {
+  margin-inline: 0.9rem;
+}
+.list ul {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding-right: 0.7rem;
+  border-bottom: 1px solid var(--line);
+  /* A thousand rows, of which twelve show. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 3rem;
+}
+.list li.pointed {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.list li.chosen {
+  background: var(--green-soft);
+}
+.name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  border: 0;
+  background: none;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.name:focus-visible {
+  outline-offset: -3px;
+}
+.name i {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  border-radius: 50%;
+  background: var(--part);
+}
+.name span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name small {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.chosen .name small {
+  color: var(--ink-2);
+}
+.hidden .name {
+  color: var(--ink-3);
+}
+.hidden .name i {
+  background: none;
+  border-style: dashed;
+}
+.copper {
+  font-size: var(--t-ui);
+}
+.none {
+  padding-bottom: 0.9rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+@media (width < 52rem) {
+  .list {
+    max-height: 38dvh;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

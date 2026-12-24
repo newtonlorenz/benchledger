@@ -1,0 +1,107 @@
+.remove {
+  margin-right: auto;
+}
+.code {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.minutes {
+  max-width: 11rem;
+}
+
+.parts,
+.picture {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.parts legend,
+.picture legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.parts ul {
+  max-height: 14.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  overflow: auto;
+}
+.parts ul:empty {
+  display: none;
+}
+.parts li + li {
+  border-top: 1px solid var(--line);
+}
+.parts li label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: var(--target);
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+.parts input[type="checkbox"] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+.parts li span {
+  flex: 1;
+  min-width: 0;
+}
+.parts small {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.shown {
+  position: relative;
+  height: 13rem;
+}
+.shown img {
+  position: absolute;
+  inset: 0;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  max-height: 15rem;
+  padding: 3px;
+  overflow: auto;
+}
+.files button {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.files button > div {
+  height: 4.5rem;
+}
+.files button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.files button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}

@@ -1,0 +1,238 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  overflow: hidden;
+}
+.picture {
+  min-height: 23rem;
+  border-radius: 0;
+}
+.picture > img,
+.picture > svg {
+  position: absolute;
+  inset: 0;
+  padding: 1rem;
+}
+/* Room for the strip with the name, so it never covers the object. */
+.picture:has(> .open) > img {
+  padding-bottom: 2.6rem;
+}
+.picture > img[class*="photo"] {
+  padding: 0;
+}
+/* The whole mat opens the file. Its name sits on a strip of mat, so it can be read on any photo. */
+.open {
+  position: absolute;
+  inset: 0;
+  color: var(--mat-ink);
+  text-decoration: none;
+}
+.open span {
+  position: absolute;
+  inset: auto auto 0 0;
+  max-width: 100%;
+  padding: 0.35rem 0.85rem 0.4rem;
+  border-radius: 0 var(--r-2) 0 0;
+  background: var(--mat-deep);
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.open small {
+  margin-left: 0.6rem;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--mat-ink-2);
+}
+.open:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.open:focus-visible {
+  outline-color: var(--mat-ink);
+  outline-offset: -5px;
+}
+.add {
+  position: absolute;
+  inset: auto 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.picture:has(> .add) > svg {
+  padding-bottom: 4.25rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.75rem 1.4rem 1.4rem;
+}
+.track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.track > button {
+  flex: none;
+  min-height: var(--target);
+  margin-left: -0.65rem;
+}
+.track li > button > span:not([class]) {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.story > header,
+.state {
+  display: flex;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+.state {
+  flex-wrap: wrap;
+}
+.story > header small {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.story > header > button {
+  margin: -0.25rem -0.4rem -0.25rem auto;
+}
+/* Where the verdict stands, as long as there is none. */
+.stands {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.stands svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.words {
+  display: grid;
+  gap: 0.6rem;
+}
+.changes {
+  font-size: var(--t-lead);
+  line-height: 1.4;
+}
+.said {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  color: var(--ink-2);
+}
+.said b {
+  color: var(--ink);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.story > .actions {
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+.actions:empty {
+  display: none;
+}
+/* The last result in two lines. The rest of it is one press away. */
+.last {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 0.5rem;
+  min-height: var(--target);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.last > :first-child {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+.last > :last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.last b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* The line that opens runs to the edges of the panel around it. */
+.fold {
+  margin: 0 -1rem -1rem;
+  border-top: 1px solid var(--line);
+}
+.fold details > div {
+  padding: 0.25rem 1rem 1rem;
+}
+
+.beginning {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 1rem 0;
+}
+.beginning h2 {
+  font-size: var(--t-title);
+}
+.beginning p {
+  max-width: 34rem;
+  color: var(--ink-2);
+}
+.beginning h3 {
+  margin-top: 1rem;
+}
+
+@media (width < 74rem) {
+  .picture {
+    min-height: 21rem;
+  }
+}
+@media (width < 52rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .picture {
+    min-height: 0;
+    height: 10rem;
+  }
+  .panel {
+    padding: 0.5rem 1rem 1rem;
+  }
+  /* Four versions stand on one line. */
+  .track li:not(:last-child) {
+    padding-right: 1.8rem;
+  }
+  .track li:not(:last-child)::after {
+    width: 1rem;
+  }
+}

@@ -1,0 +1,158 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font);
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1 {
+  font-size: var(--t-page);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: var(--t-lead);
+  line-height: 1.25;
+  font-weight: 700;
+}
+h3 {
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+input[type="checkbox"],
+input[type="radio"],
+progress {
+  accent-color: var(--green);
+}
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+::selection {
+  background: var(--tape);
+  color: var(--tape-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A whole page has the focus after a link was followed. A line around everything would say nothing. */
+main:focus-visible {
+  outline: none;
+}
+/* The bars of a phone lie over the page, so what gets the focus stops short of them. */
+@media (width < 52rem) {
+  html {
+    scroll-padding-block: 4rem calc(var(--tabbar) + 1rem);
+  }
+}
+/* High contrast takes backgrounds and shadows away, which is how a pressed button looks pressed. */
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(10 22 17 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.visually-hidden:not(:focus-within, :active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html {
+    background: #fff;
+    color: #000;
+  }
+}

@@ -1,0 +1,44 @@
+.fold {
+  border-top: 1px solid var(--line);
+}
+.fold:first-child {
+  border-top: 0;
+}
+/* A panel with nothing else in it is one line high. */
+section:has(> .fold:only-child) {
+  padding-block: 0;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.fold > summary::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0.65rem 0 0.15rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  transition: rotate 120ms;
+}
+.fold[open] > summary::before {
+  rotate: 45deg;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary:hover {
+  color: var(--ink);
+}
+.fold > summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--r-3);
+}

@@ -1,0 +1,280 @@
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: var(--sidebar);
+  height: 100dvh;
+  padding: 1.1rem 0.75rem 0.9rem;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.35rem;
+  text-decoration: none;
+}
+.brand span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.brand small {
+  overflow: hidden;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+.search {
+  justify-content: flex-start;
+  padding-inline: 0.65rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.search > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.search kbd {
+  font: inherit;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.places {
+  display: grid;
+  gap: 1px;
+}
+.places a,
+.projects a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.35rem;
+  padding: 0 0.6rem;
+  border-radius: var(--r-2);
+  font-size: var(--t-ui);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.places a:hover,
+.projects a:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.places a[aria-current],
+.projects a[aria-current] {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  font-weight: 700;
+  color: var(--ink);
+}
+.places svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 1.9;
+}
+.badge {
+  margin-left: auto;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+/* On the tint of the open page the faint ink is too faint. */
+[aria-current] > .badge {
+  color: var(--ink-2);
+}
+.badge.badgeYou {
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 0.7rem;
+  background: var(--you-fill);
+  color: var(--on-you);
+  line-height: 1.35rem;
+  text-align: center;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+.projects h2 {
+  padding: 0 0.6rem 0.3rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.projects a {
+  gap: 0.55rem;
+  padding-left: 0.4rem;
+  font-size: 0.875rem;
+}
+.projects a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.projects i {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--you-fill);
+}
+.mini {
+  flex: none;
+  width: 1.9rem;
+  height: 1.5rem;
+  border-radius: 4px;
+}
+
+.foot {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.offline {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 0.6rem;
+  font-size: var(--t-small);
+  color: var(--bad);
+}
+.offline svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.sample {
+  padding: 0 0.6rem;
+}
+.sample p,
+.phoneSample p {
+  font-size: var(--t-small);
+}
+
+.phoneBar,
+.phoneSample,
+.tabBar {
+  display: none;
+}
+
+@media (width < 52rem) {
+  .side {
+    display: none;
+  }
+  .phoneBar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    padding: calc(0.3rem + env(safe-area-inset-top, 0px)) 0.5rem 0.3rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--ground);
+  }
+  .phoneSample {
+    display: block;
+    padding: 0.5rem 1rem 0;
+  }
+  .phoneBrand {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    text-decoration: none;
+  }
+  .phoneBrand b {
+    overflow: hidden;
+    font-size: var(--t-ui);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .phoneGear {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    color: var(--ink-2);
+  }
+  .phoneGear svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .tabBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: var(--tabbar);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .tabBar nav {
+    display: grid;
+    /* As wide as their words, so the longest two do not touch on a small phone. */
+    grid-template-columns: repeat(5, auto);
+  }
+  .tabBar a {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .tabBar a[aria-current] {
+    color: var(--green);
+  }
+  .tabBar a > span {
+    position: relative;
+  }
+  .tabBar svg {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+  .tabBar i {
+    position: absolute;
+    top: -0.35rem;
+    left: 0.85rem;
+    min-width: 1.15rem;
+    padding: 0 0.25rem;
+    border-radius: 0.6rem;
+    background: var(--you-fill);
+    color: var(--on-you);
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 1.15rem;
+    text-align: center;
+  }
+}
+@media print {
+  .side,
+  .phoneBar,
+  .phoneSample,
+  .tabBar {
+    display: none;
+  }
+}

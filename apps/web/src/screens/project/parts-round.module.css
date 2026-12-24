@@ -1,0 +1,86 @@
+.round {
+  columns: 24rem;
+  column-gap: 1.25rem;
+  /* The last box brings its own gap. */
+  margin-bottom: -1rem;
+}
+.place {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  break-inside: avoid;
+  overflow: hidden;
+}
+.place h2 {
+  padding: 0 1.15rem 0.6rem;
+}
+.pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.15rem;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.pick:hover:not(:has(:disabled)) {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.pick:has(:disabled) {
+  cursor: default;
+}
+.pick:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.pick input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  outline: none;
+}
+.words {
+  min-width: 0;
+  line-height: 1.35;
+}
+.words small {
+  display: block;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.words .doubt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+.amount {
+  font-weight: 700;
+}
+/* Picked up: still readable, no longer asking for anything. */
+.pick[data-on] .words,
+.pick[data-on] .amount {
+  color: var(--ink-3);
+}
+.pick[data-on] b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.large {
+  columns: 20rem;
+}
+.large .pick {
+  min-height: 4.5rem;
+  padding-block: 0.8rem;
+  font-size: 1.375rem;
+}
+.large .pick input {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.large .words small {
+  font-size: var(--t-lead);
+}

@@ -1,0 +1,94 @@
+.editor {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+.modes > div {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+.modes label {
+  padding-inline: 0.7rem;
+  white-space: nowrap;
+}
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem;
+}
+.number {
+  width: 9rem;
+}
+.number input {
+  font-weight: 700;
+}
+.save {
+  display: flex;
+  gap: 0.25rem;
+}
+.says {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.says:not(:has(p:not(:empty))) {
+  display: none;
+}
+.says p + p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.35rem;
+}
+.reason {
+  grid-column: 1 / -1;
+}
+.levels {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.levels > span {
+  margin-right: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+/* The row it sits in decides, not the window: rows are narrow beside an open item. */
+@container (width < 48rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .modes,
+  .says {
+    grid-column: 1 / -1;
+  }
+  /* What will be left stands right under the number. */
+  .reason,
+  .levels {
+    order: 1;
+  }
+  .modes > div {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+  }
+  .modes label {
+    padding-inline: 0.35rem;
+  }
+  .number {
+    width: auto;
+  }
+}
+@container (width < 26rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .save {
+    order: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+}

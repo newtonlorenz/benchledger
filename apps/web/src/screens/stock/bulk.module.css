@@ -1,0 +1,52 @@
+/* Stays under the thumb, above the tab bar. */
+.bar {
+  position: sticky;
+  bottom: calc(var(--tabbar) + 0.75rem);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-3);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+}
+.bar > p {
+  min-width: 6rem;
+  font-weight: 700;
+}
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.done {
+  order: 3;
+}
+
+@media (width < 52rem) {
+  .bar {
+    padding: 0.5rem 0.6rem 0.6rem;
+  }
+  .bar > p {
+    flex: 1;
+    padding-left: 0.35rem;
+  }
+  .done {
+    order: 0;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .actions button {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 3.25rem;
+    padding: 0 0.2rem;
+    font-size: var(--t-small);
+  }
+}

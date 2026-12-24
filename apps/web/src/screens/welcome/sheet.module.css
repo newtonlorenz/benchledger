@@ -1,0 +1,45 @@
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+.form header {
+  display: grid;
+  gap: 0.35rem;
+}
+.form header p {
+  color: var(--ink-2);
+}
+.more summary {
+  width: fit-content;
+  padding: 0.2rem 0;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.more p {
+  margin: 0.5rem 0 0.35rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.more pre {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-2);
+  background: var(--inset);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--t-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.more code {
+  font: inherit;
+}
+.actions {
+  display: grid;
+  gap: 0.6rem;
+}
+.problem {
+  font-size: var(--t-ui);
+  font-weight: 600;
+  color: var(--bad);
+}

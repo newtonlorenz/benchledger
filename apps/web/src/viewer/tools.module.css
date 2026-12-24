@@ -1,0 +1,112 @@
+.tools {
+  grid-area: tools;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.35rem 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.tools > button[aria-pressed="true"] {
+  background: var(--green-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+/* A tool that is still changing the picture after its card was closed. */
+.tools > button[data-on]:not([aria-pressed="true"]) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+/* A strip under the mat, so what belongs to a tool never lies on the object. */
+.card {
+  grid-area: card;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.5rem 0.4rem 0.6rem 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 2rem;
+  min-width: 0;
+  min-height: var(--target);
+}
+.cardBody > p {
+  padding: 0.4rem 0;
+  font-size: var(--t-ui);
+}
+.about {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-size: var(--t-ui);
+}
+.result {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: var(--target);
+}
+.result > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 1rem;
+  font-size: var(--t-ui);
+}
+.result > [role="status"] {
+  align-items: baseline;
+}
+.result strong {
+  font-size: var(--t-title);
+}
+.result dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  font-size: 0.875rem;
+}
+.result dl div {
+  display: flex;
+  gap: 0.3rem;
+}
+.result dt {
+  color: var(--ink-3);
+}
+
+@media (width < 52rem) {
+  .result {
+    grid-template: minmax(3.4rem, auto) minmax(var(--target), auto) / minmax(0, 1fr);
+  }
+  .with {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .tools {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 0.3rem 0.25rem;
+  }
+  .tools > button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.2rem 0.25rem;
+    font-size: var(--t-small);
+    letter-spacing: -0.01em;
+  }
+  .tools > button svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}

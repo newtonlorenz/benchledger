@@ -1,0 +1,91 @@
+/* ---- what are you making? ---- */
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 0.6rem;
+}
+.projects button {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+}
+.projects button > div {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-2);
+}
+.projects button:hover span {
+  text-decoration: underline;
+}
+.projects span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.all {
+  justify-self: start;
+}
+
+/* ---- everything that is known, in one line ---- */
+.known {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.known > div:first-child {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-2);
+}
+.known h2 {
+  font-size: var(--t-lead);
+}
+.known p {
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.warnings {
+  display: grid;
+  gap: 0.5rem;
+}
+.warnings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  font-size: var(--t-ui);
+}
+.warnings li > svg {
+  flex: none;
+  align-self: start;
+  width: 1.15rem;
+  height: 1.4rem;
+  color: var(--fair);
+}
+.warnings li > span {
+  flex: 1 1 12rem;
+}
+
+/* All three on one line of a phone. */
+@media (width < 40rem) {
+  .when label {
+    padding: 0 0.55rem;
+    font-size: 0.875rem;
+  }
+}
+
+.how {
+  /* It belongs to the buttons below it. */
+  margin-bottom: -0.4rem;
+  font-size: var(--t-lead);
+}

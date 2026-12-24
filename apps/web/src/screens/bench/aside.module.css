@@ -1,0 +1,226 @@
+.machines {
+  container-type: inline-size;
+}
+.machines > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  padding: 0.8rem 0;
+}
+.machines > li:first-child {
+  padding-top: 0;
+}
+.machines > li:last-child {
+  padding-bottom: 0;
+}
+.machines > li + li {
+  border-top: 1px solid var(--line);
+}
+.machines > li > * {
+  grid-column: 1 / -1;
+}
+/* The whole row leads to the machine. */
+.machines > li > a {
+  grid-column: 1;
+  font-weight: 700;
+  text-decoration: none;
+}
+.machines > li > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.machines > li > a:hover {
+  text-decoration: underline;
+}
+.machines > li > .idle {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.loaded {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+ul.loaded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+/* A colour says its name on hover, so it has to lie above the link. A finger needs the whole row instead. */
+@media (hover: hover) {
+  ul.loaded li {
+    position: relative;
+    z-index: 1;
+  }
+}
+/* A machine that waits needs one line where there is room: its name, what is in it, and that it is ready. */
+@container (width >= 24rem) {
+  .machines > li[data-still] {
+    grid-template-columns: fit-content(60%) minmax(0, 1fr) auto;
+  }
+  .machines > li[data-still] > .loaded {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .machines > li[data-still] > .idle {
+    grid-column: 3;
+  }
+  .machines > li[data-still] > ul.loaded {
+    align-self: center;
+  }
+}
+/* On a phone what is running comes before the work, and what only stands ready is one line. */
+.ready {
+  display: none;
+}
+@media (width < 52rem) {
+  .busy > li[data-ready] {
+    display: none;
+  }
+  .busy:has(+ .ready) > li:last-child {
+    padding-bottom: 0.8rem;
+  }
+  .ready {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    margin-bottom: -0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-ui);
+    color: var(--ink-2);
+  }
+}
+/* Above the link that fills the row. */
+.finish {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  margin-block: 0.25rem;
+}
+.problem {
+  display: flex;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  color: var(--fair);
+}
+.problem svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.25rem;
+}
+
+.progress {
+  display: grid;
+  gap: 0.3rem;
+}
+.progress p {
+  font-size: var(--t-ui);
+}
+.progress p span,
+.progress small {
+  color: var(--ink-3);
+}
+.progress small {
+  font-size: 0.875rem;
+}
+.progress small b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.progress progress {
+  appearance: none;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+  overflow: hidden;
+}
+.progress progress::-webkit-progress-bar {
+  background: none;
+}
+.progress progress::-webkit-progress-value {
+  background: var(--green);
+}
+.progress progress::-moz-progress-bar {
+  background: var(--green);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  font-size: var(--t-ui);
+}
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+.rows svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--coming);
+}
+.rows a {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rows a:hover {
+  text-decoration: underline;
+}
+/* Which nozzle it is stands at the end of the name, so the name may take a second line. */
+.rows .item {
+  white-space: normal;
+}
+.rows small {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  /* What is in a parcel matters more than an even row. */
+  white-space: normal;
+}
+.rows b {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rows b[data-out] {
+  color: var(--bad);
+}
+.all {
+  font-size: 0.875rem;
+}
+.listed {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-bottom: -0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+/* The words are the link, so on a touch screen they fill the row. */
+@media (pointer: coarse) {
+  .rows li {
+    min-height: var(--target);
+  }
+  .rows a {
+    padding-block: 0.65rem;
+  }
+}

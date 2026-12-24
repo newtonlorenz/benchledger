@@ -1,0 +1,43 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: var(--r-2);
+  background: var(--raised);
+}
+.skip:focus {
+  top: 1rem;
+}
+.main {
+  min-width: 0;
+}
+@media (width < 52rem) {
+  .shell {
+    display: block;
+  }
+}
+/* No bars around it, so nothing at the bottom has to be kept clear of one. */
+.alone {
+  position: relative;
+  --tabbar: env(safe-area-inset-bottom, 0px);
+}
+/* In line with the edge of the page, where its title leaves room. */
+.leave {
+  position: absolute;
+  z-index: 1;
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+  right: max(1.25rem, (100% - 80rem) / 2 + 1.25rem);
+}
+@media (width < 52rem) {
+  .leave {
+    top: calc(0.4rem + env(safe-area-inset-top, 0px));
+    right: 0.4rem;
+  }
+}

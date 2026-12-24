@@ -1,0 +1,61 @@
+.fill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  height: 100%;
+}
+.view {
+  flex: 1;
+  min-height: 0;
+}
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+}
+.about > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.35rem;
+}
+.note {
+  max-width: 75ch;
+  color: var(--ink-2);
+}
+.note button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+.menu {
+  flex: none;
+}
+
+@media (width < 40rem) {
+  .fill {
+    gap: 0.4rem;
+  }
+  .view {
+    margin: 0 -1.35rem -1.35rem;
+  }
+  .steps span {
+    display: none;
+  }
+  /* The menu has it too, and there is only room for one. */
+  .spare {
+    display: none;
+  }
+}

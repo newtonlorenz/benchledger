@@ -1,0 +1,69 @@
+{
+  "name": "@benchledger/core",
+  "version": "1.0.0",
+  "description": "BenchLedger's contract, storage, rules and file analysis",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./contract": {
+      "types": "./dist/contract/index.d.ts",
+      "default": "./dist/contract/index.js"
+    },
+    "./contract/entities": {
+      "types": "./dist/contract/entities.d.ts",
+      "default": "./dist/contract/entities.js"
+    },
+    "./contract/mesh": {
+      "types": "./dist/contract/mesh.d.ts",
+      "default": "./dist/contract/mesh.js"
+    },
+    "./contract/explode": {
+      "types": "./dist/contract/explode.d.ts",
+      "default": "./dist/contract/explode.js"
+    },
+    "./units": {
+      "types": "./dist/rules/units.d.ts",
+      "default": "./dist/rules/units.js"
+    },
+    "./time": {
+      "types": "./dist/rules/time.d.ts",
+      "default": "./dist/rules/time.js"
+    },
+    "./words": {
+      "types": "./dist/rules/words.d.ts",
+      "default": "./dist/rules/words.js"
+    },
+    "./match": {
+      "types": "./dist/rules/match.d.ts",
+      "default": "./dist/rules/match.js"
+    },
+    "./demo": {
+      "types": "./dist/demo/index.d.ts",
+      "default": "./dist/demo/index.js"
+    },
+    "./legacy": {
+      "types": "./dist/legacy/index.d.ts",
+      "default": "./dist/legacy/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "occt-import-js": "0.0.23",
+    "polygon-clipping": "0.15.7",
+    "sharp": "0.35.6",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
+  }
+}

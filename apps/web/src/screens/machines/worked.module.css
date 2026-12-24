@@ -1,0 +1,69 @@
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+.icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.found {
+  display: grid;
+  gap: 1.25rem;
+}
+.recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: 1.5rem 1.75rem;
+}
+
+.fold {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0 1.15rem;
+  list-style: none;
+  cursor: pointer;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary span {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.fold summary svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--ink-3);
+  transition: rotate 140ms;
+}
+.fold[open] summary svg {
+  rotate: 180deg;
+}
+.fold > div {
+  padding: 0.35rem 1.15rem 1.15rem;
+}
+.fold > div:has(> .rows) {
+  padding: 0;
+}
+
+@media (width < 52rem) {
+  .ask {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .words {
+    grid-column: 1 / -1;
+  }
+  .found {
+    gap: 1rem;
+  }
+}

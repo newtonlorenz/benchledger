@@ -1,0 +1,207 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tools search {
+  /* Its fields are laid out with the button beside them. */
+  display: contents;
+}
+.search {
+  flex: 0 1 20rem;
+}
+/* With the kinds before it, the row reaches the edge of the panels below. */
+.kinds + .search {
+  flex: 1 1 12rem;
+}
+.quiet {
+  margin-left: -0.9rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+/* Numbers stay in reach while the words scroll by. */
+.two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+}
+.two .words {
+  grid-area: 1 / 1;
+}
+.two .facts {
+  position: sticky;
+  top: 1.25rem;
+  max-height: calc(100dvh - 2.5rem);
+  overflow: auto;
+}
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.85rem 0.9rem 0.85rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.text {
+  display: grid;
+  flex: 1;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.text h3 {
+  line-height: 1.35;
+}
+.unfold {
+  justify-self: start;
+  margin-left: -0.65rem;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin-top: 0.1rem;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.note[data-open],
+.table tr[data-open] {
+  background: var(--green-soft);
+}
+.note[data-old] h3,
+.table tr[data-old] th,
+.table tr[data-old] .value {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.table tr[data-old] .value {
+  text-decoration: line-through;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-ui);
+}
+.table th,
+.table td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.table thead th {
+  padding-top: 0;
+  border-top: 0;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+/* A name is wrapped more easily than a number, but it should not have to be. */
+.table thead th:first-child {
+  width: 45%;
+}
+.table tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.table th small {
+  display: block;
+  font-size: var(--t-small);
+}
+.table td:nth-child(4),
+.table th:nth-child(4) {
+  width: 1.75rem;
+  padding-right: 0;
+}
+.table td:nth-child(4) {
+  padding-top: 0.35rem;
+}
+.table td:nth-child(3) {
+  color: var(--ink-2);
+}
+/* Under the whole line, where there is room for a sentence. */
+.table .under td {
+  padding-top: 0;
+  border-top: 0;
+}
+.table tr:has(+ .under) > * {
+  padding-bottom: 0.1rem;
+}
+.remark {
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.value {
+  font-weight: 700;
+}
+.assumed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--fair);
+}
+.assumed svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (width < 74rem) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .two .words,
+  .two .facts {
+    position: static;
+    grid-area: auto;
+    max-height: none;
+  }
+}
+@media (width < 40rem) {
+  .search,
+  .kinds + .search {
+    flex: 1 1 10rem;
+  }
+  /* The kinds scroll sideways in one line instead of taking three. */
+  .kinds {
+    flex: 1 0 calc(100% + 2rem);
+    margin-inline: -1rem;
+    padding: 2px 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .kinds > div {
+    flex-wrap: nowrap;
+  }
+  .kinds label {
+    flex: none;
+  }
+  .note {
+    padding-inline: 1rem 0.6rem;
+  }
+  /* The name needs the room more than the source does. */
+  .table th,
+  .table td {
+    padding-right: 0.5rem;
+  }
+  .table td:nth-child(3) {
+    font-size: var(--t-small);
+    line-height: 1.7;
+  }
+  .assumed svg {
+    display: none;
+  }
+}

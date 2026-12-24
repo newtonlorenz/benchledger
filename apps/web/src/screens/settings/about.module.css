@@ -1,0 +1,15 @@
+.about {
+  display: grid;
+  gap: 0.75rem;
+}
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.starters > span {
+  margin-right: 0.25rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}

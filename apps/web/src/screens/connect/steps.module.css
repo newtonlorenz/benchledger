@@ -1,0 +1,126 @@
+.steps {
+  display: grid;
+  gap: 1.5rem;
+  counter-reset: step;
+}
+.steps > li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding-left: 2.6rem;
+  counter-increment: step;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.15rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.steps > li > div,
+.steps > li > details {
+  justify-self: stretch;
+  min-width: 0;
+}
+.steps p,
+.byHand p {
+  max-width: 60ch;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.steps b {
+  color: var(--ink);
+}
+.steps kbd,
+.byHand kbd {
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--r-1);
+  background: var(--inset);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--t-small);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.last {
+  max-width: 60ch;
+  margin-top: 1.25rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+/* The boxes of somebody else's form, in their order. */
+.form {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: var(--t-ui);
+}
+.form > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.form dt {
+  color: var(--ink-2);
+}
+.form dd {
+  font-weight: 600;
+}
+
+.steps + .byHand {
+  margin-top: 1.25rem;
+}
+.byHand summary {
+  width: fit-content;
+  padding: 0.3rem 0;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.byHand summary:hover {
+  color: var(--ink);
+}
+.byHand > div {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.3rem 0 0.2rem;
+}
+.byHand > div > a {
+  justify-self: start;
+}
+
+.blocked {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.blocked p {
+  max-width: 60ch;
+}
+.blocked a {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+@media (width < 40rem) {
+  /* The number sits beside the heading only, so commands get the whole width. */
+  .steps > li {
+    padding-left: 0;
+  }
+  .steps > li > h2 {
+    padding: 0.1rem 0 0.1rem 2.4rem;
+  }
+  .form > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

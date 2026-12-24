@@ -1,0 +1,101 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.work,
+.aside {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.now {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 1.15rem;
+}
+.all {
+  font-size: 0.875rem;
+}
+.recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1.25rem;
+}
+.more {
+  margin: 0.4rem 1.15rem 0.6rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+button.more {
+  margin-inline: 0.35rem;
+}
+
+.results {
+  display: grid;
+}
+.results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+  font-size: var(--t-ui);
+}
+.results li + li {
+  border-top: 1px solid var(--line);
+}
+.results li > span:only-of-type:not([class]) {
+  color: var(--ink-2);
+}
+.often {
+  margin-top: 0.6rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+.photo {
+  height: 11rem;
+  margin-bottom: 0.75rem;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+}
+.remember {
+  margin-top: 0.6rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    align-items: start;
+  }
+}
+/* One column: what it is doing, what is in it, then the history and the rest. */
+@media (width < 52rem) {
+  .columns {
+    gap: 1rem;
+  }
+  .work,
+  .aside {
+    display: contents;
+  }
+  .columns > * > * {
+    order: 3;
+  }
+  .columns .now {
+    order: 1;
+  }
+  .columns .loaded {
+    order: 2;
+  }
+  .columns .aside > :not(.loaded) {
+    order: 4;
+  }
+}

@@ -1,0 +1,330 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: var(--target);
+  padding: 0 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-2);
+  background: none;
+  font-size: var(--t-ui);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 120ms, border-color 120ms, transform 80ms;
+}
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+/* An answer in somebody's own words can be a whole sentence. */
+[data-choices] > .button {
+  min-width: 0;
+  max-width: 100%;
+  padding-block: 0.4rem;
+  white-space: normal;
+}
+.button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.main {
+  background: var(--green);
+  color: var(--on-green);
+}
+.main:hover:not(:disabled) {
+  background: var(--green-hover);
+}
+.plain {
+  background: var(--raised);
+  border-color: var(--line-strong);
+  /* Its own ink, because what is around it may be a mat with light writing. */
+  color: var(--ink);
+}
+.plain:hover:not(:disabled) {
+  border-color: var(--ink-3);
+}
+.quiet {
+  color: var(--ink-2);
+}
+.quiet:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+.danger {
+  border-color: color-mix(in oklab, var(--bad) 45%, transparent);
+  color: var(--bad);
+}
+.danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--bad) 10%, transparent);
+}
+
+.normal {
+}
+.small {
+  min-height: 1.875rem;
+  padding: 0 0.65rem;
+  font-size: 0.875rem;
+}
+/* Small for a mouse. A thumb is the same size everywhere. */
+@media (pointer: coarse) {
+  .small {
+    min-height: var(--target);
+  }
+}
+.large {
+  min-height: 3.5rem;
+  padding: 0 1.4rem;
+  border-radius: var(--r-3);
+  font-size: var(--t-lead);
+}
+.wide {
+  width: 100%;
+}
+
+.icon {
+  width: var(--target);
+  padding: 0;
+}
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.iconSmall {
+  position: relative;
+  width: 1.75rem;
+  min-height: 1.75rem;
+}
+.iconSmall svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+/* Small to look at, not small to hit. */
+.iconSmall::after {
+  content: "";
+  position: absolute;
+  inset: calc((1.75rem - var(--target)) / 2);
+}
+
+.field {
+  display: grid;
+  /* Date fields are wider by nature than half a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  min-width: 0;
+}
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.hint {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.problem {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--bad);
+}
+.input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  /* 16px stops phones from zooming in on focus. */
+  font-size: 1rem;
+}
+.input:hover {
+  border-color: var(--ink-3);
+}
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.area {
+  field-sizing: content;
+  max-height: 60dvh;
+  line-height: 1.45;
+  resize: vertical;
+}
+.select {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-3) 50%);
+  background-position: calc(100% - 1.05rem) 52%, calc(100% - 0.75rem) 52%;
+  background-size: 0.32rem 0.32rem;
+  background-repeat: no-repeat;
+}
+.joined {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.joined .input {
+  padding-right: 4rem;
+}
+.after {
+  position: absolute;
+  inset: 0 0.7rem 0 auto;
+  display: grid;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--target);
+  padding: 0 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  font-size: var(--t-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+.option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.option svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+.option:hover {
+  border-color: var(--ink-3);
+}
+.option:has(:checked) {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.option:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* High contrast draws all options alike, so the chosen one gets the colours of a selection. */
+@media (forced-colors: active) {
+  .option:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+/* With a hint, an option is a short text to read rather than a word to spot. */
+.hinted .options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hinted .option {
+  justify-content: start;
+  gap: 0.7rem;
+  padding-block: 0.65rem;
+}
+.hinted small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.choiceLarge .options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+}
+.choiceLarge .option {
+  min-height: 3.75rem;
+  font-size: var(--t-lead);
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.toggle label {
+  display: block;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 2.6rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1px solid var(--ink-3);
+  border-radius: 1rem;
+  background: var(--inset);
+  cursor: pointer;
+  transition: background-color 140ms;
+}
+.toggle input::after {
+  content: "";
+  position: absolute;
+  inset: 0.18rem auto 0.18rem 0.18rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: translate 140ms;
+}
+.toggle input:checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.toggle input:checked::after {
+  translate: 1.08rem 0;
+  background: var(--on-green);
+}
+@media (forced-colors: active) {
+  .toggle input {
+    --ink-3: CanvasText;
+    --inset: Canvas;
+    --green: Highlight;
+    --on-green: HighlightText;
+    forced-color-adjust: none;
+  }
+}

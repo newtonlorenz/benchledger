@@ -1,0 +1,6 @@
+/* The one row an address names. The same tint as an opened note or stock item. */
+.marked {
+  background: var(--green-soft);
+  /* The faintest ink is too faint on the tint. */
+  --ink-3: var(--ink-2);
+}

@@ -1,0 +1,35 @@
+.tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+.head > div:first-child {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.head h2 {
+  font-size: var(--t-title);
+}
+.head p {
+  font-size: var(--t-lead);
+  color: var(--ink-2);
+}
+.back {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

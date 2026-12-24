@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { collectFiles, findProhibited, scan } from "./privacy-scan.mjs";
+import { collectFiles, findProhibited, misspelled, publishedFiles, scan } from "./privacy-scan.mjs";
 
 // Build prohibited samples at runtime so this file never trips the scanner.
 const legacyBrand = ["Forge", "Ledger"].join("");
@@ -59,6 +59,17 @@ describe("privacy scan file selection", () => {
   it("flags tracked files even when they match an ignore rule", async () => {
     git(root, "add", "-f", "ignored/notes.md");
     expect(await scan(root)).toEqual(["ignored/notes.md: legacy brand identifier"]);
+  });
+
+  it("finds a name that only differs in capitals from the one Git knows, where the computer lets that pass", async () => {
+    await mkdir(join(root, "docs"));
+    await writeFile(join(root, "docs", "Guide.md"), "Synthetic guide\n");
+    git(root, "add", "docs/Guide.md");
+    expect(await misspelled(root, await publishedFiles(root))).toEqual([]);
+    await rename(join(root, "docs", "Guide.md"), join(root, "docs", "guide.md"));
+    // On Linux these are two files, so Git's is simply gone.
+    const isSameFile = (await publishedFiles(root)).includes("docs/Guide.md");
+    expect(await misspelled(root, await publishedFiles(root))).toEqual(isSameFile ? ["docs/Guide.md"] : []);
   });
 
   it("falls back to a filesystem walk without Git", async () => {

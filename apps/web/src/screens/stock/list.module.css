@@ -1,0 +1,66 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 1.25rem;
+}
+/* One column: the amount stays near enough to the name to be read with it. */
+.columns[data-columns="1"],
+.columns + .group {
+  max-width: 58rem;
+}
+.columns[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.column {
+  display: grid;
+  /* A long place name is cut off, it does not push the amounts out. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+/* One drawer, one card. */
+.group {
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  overflow: clip;
+}
+/* What is on its way, below the list. */
+.columns + .group {
+  margin-top: 1rem;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.head h2 {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--t-body);
+  line-height: 1.2;
+}
+.head h2 > span {
+  font-size: var(--t-body);
+}
+.plain {
+  overflow-wrap: anywhere;
+}
+.end {
+  height: 6rem;
+}
+@media (width < 52rem) {
+  .head {
+    /* Below the bar with the name and the search field, which stay in view. */
+    top: var(--stuck, 0px);
+    padding-inline: 0.75rem;
+  }
+}

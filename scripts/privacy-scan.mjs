@@ -1,16 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { lstat, readdir, readFile } from "node:fs/promises";
 import { basename, extname, join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { generatedMobilePaths } from "./generated-mobile-paths.mjs";
 
-// The scan covers what could be published: files tracked by Git plus untracked
-// files that are not ignored (.gitignore, .git/info/exclude, global excludes).
-// Locally excluded scratch files are never part of the public source, so they
-// must not fail the gate. Without Git, fall back to a filesystem walk.
-
-// Generated local caches (for example .impeccable/hook.cache.json) are ignored
-// by Git and so skipped; a tracked or staged copy is listed and still scanned.
+// Looks for private data in what could be published: files tracked by Git plus
+// untracked files that are not ignored. Without Git, every file is scanned.
 
 export const textExtensions = new Set([
   ".css",
@@ -20,8 +14,11 @@ export const textExtensions = new Set([
   ".json",
   ".md",
   ".mjs",
+  ".svg",
   ".ts",
   ".tsx",
+  ".txt",
+  ".webmanifest",
   ".yaml",
   ".yml"
 ]);
@@ -93,42 +90,49 @@ export function gitCandidateFiles(rootPath) {
   }
 }
 
-async function walk(rootPath, directory, generatedMobile) {
+async function walk(rootPath, directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     if (entry.isDirectory() && ignoredDirectories.has(entry.name)) continue;
     const path = join(directory, entry.name);
-    const rel = relative(rootPath, path);
-    if (entry.isDirectory() && generatedMobile.has(rel)) continue;
-    if (entry.isDirectory()) files.push(...(await walk(rootPath, path, generatedMobile)));
-    else if (isScannedTextFile(rel)) files.push(rel);
+    if (entry.isDirectory()) files.push(...(await walk(rootPath, path)));
+    else files.push(relative(rootPath, path));
   }
   return files;
 }
 
-/** Collects repository-relative text files to scan. */
-export async function collectFiles(rootPath, { useGit = true } = {}) {
+/** Repository-relative paths of everything that would be published. */
+export async function publishedFiles(rootPath, { useGit = true } = {}) {
   const listed = useGit ? gitCandidateFiles(rootPath) : null;
-  if (listed) {
-    const files = [];
-    for (const rel of listed) {
-      if (!isScannedTextFile(rel)) continue;
-      // Tracked files deleted from the work tree have nothing to publish.
-      try {
-        if (!(await stat(join(rootPath, rel))).isFile()) continue;
-      } catch {
-        continue;
-      }
-      files.push(rel);
-    }
-    return files.sort();
+  if (!listed) return (await walk(rootPath, rootPath)).sort();
+  const files = [];
+  for (const rel of listed) {
+    // A tracked file that is gone from the work tree has nothing to publish.
+    const found = await lstat(join(rootPath, rel)).catch(() => null);
+    if (found?.isFile() || found?.isSymbolicLink()) files.push(rel);
   }
-  // Without Git nothing proves the cache or native projects are untracked, so
-  // the walk scans them rather than risk hiding a file that would be published.
-  const generatedMobile = useGit ? generatedMobilePaths(rootPath) : new Set();
-  return (await walk(rootPath, rootPath, generatedMobile)).sort();
+  return files.sort();
 }
+
+/** Those that Git knows by another spelling than the disk. macOS and Windows open them all the same, and Linux does not find them. */
+export async function misspelled(rootPath, files) {
+  const folders = new Map();
+  const isThere = async (folder, name) => {
+    if (!folders.has(folder)) folders.set(folder, readdir(join(rootPath, folder)).catch(() => []));
+    return (await folders.get(folder)).includes(name);
+  };
+  const wrong = [];
+  for (const file of files) {
+    const parts = file.split("/");
+    const found = await Promise.all(parts.map((name, depth) => isThere(parts.slice(0, depth).join("/"), name)));
+    if (found.includes(false)) wrong.push(file);
+  }
+  return wrong;
+}
+
+/** The text files among them. */
+export const collectFiles = async (rootPath, options) => (await publishedFiles(rootPath, options)).filter(isScannedTextFile);
 
 export async function scan(rootPath, options) {
   const findings = [];

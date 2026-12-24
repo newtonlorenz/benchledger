@@ -12,7 +12,7 @@ body:
     attributes:
       label: What were you trying to make?
       description: A short, non-private description of the project and your maker setup.
-      placeholder: A printed electronics enclosure using an FFF printer and an ESP32 board.
+      placeholder: A printed case for a sensor board.
     validations:
       required: true
   - type: textarea
@@ -32,30 +32,27 @@ body:
   - type: dropdown
     id: stage
     attributes:
-      label: Where were you in the project?
+      label: Where were you?
       options:
         - Setting up the workshop
-        - Checking inventory
-        - Starting a project
-        - Defining requirements / BOM
-        - Checking compatibility or quantity
-        - Sourcing missing items
-        - Managing files / revisions
-        - Planning or validating a build
-        - Closing out the project
-        - Using an AI agent / MCP client
+        - Checking or counting stock
+        - Planning a project
+        - Getting parts
+        - Making something
+        - Trying it and starting the next version
+        - Working through an assistant
         - Other
     validations:
       required: true
   - type: dropdown
-    id: experience
+    id: device
     attributes:
-      label: Which view were you using?
+      label: What were you using?
       options:
-        - Beginner / default view
-        - Technical details enabled
-        - Agent / MCP only
-        - Not sure
+        - A phone
+        - A computer
+        - An assistant
+        - More than one
     validations:
       required: true
   - type: checkboxes

@@ -1,0 +1,48 @@
+.mat {
+  height: min(34dvh, 60vw);
+}
+.mat img {
+  position: absolute;
+  inset: 0;
+}
+.lead {
+  max-width: 36rem;
+  font-size: var(--part);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.form,
+.form form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 36rem;
+}
+.form li {
+  padding-block: 0.3rem;
+}
+.fit {
+  justify-self: start;
+}
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+/* The one line that needs somebody. */
+.count {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 36rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: var(--r-2);
+  background: var(--you-soft);
+  font-size: var(--t-lead);
+  line-height: 1.4;
+}
+
+@media (height < 30rem) {
+  .mat {
+    display: none;
+  }
+}

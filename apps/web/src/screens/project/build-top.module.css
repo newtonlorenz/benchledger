@@ -1,0 +1,141 @@
+.top {
+  --focus: var(--mat-ink);
+  grid-area: top;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  align-content: end;
+  gap: 0.4rem;
+  height: var(--strip);
+  padding: env(safe-area-inset-top, 0px) max(1.25rem, env(safe-area-inset-right, 0px)) 0.7rem max(1.25rem, env(safe-area-inset-left, 0px));
+  background: var(--mat-deep);
+  color: var(--mat-ink);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline: -0.6rem 0;
+}
+.line > .leave,
+.line > .leave:hover:not(:disabled) {
+  color: var(--mat-ink);
+}
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  font-size: var(--t-title);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.where:hover {
+  background: color-mix(in oklab, var(--mat-ink) 12%, transparent);
+}
+.where svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.left {
+  margin-left: auto;
+  font-size: var(--t-body);
+  line-height: 1.15;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--mat-ink-2);
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 0.6rem;
+}
+.track i {
+  flex: 1;
+  height: 0.3rem;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--mat-ink) 28%, transparent);
+  transition: background-color 180ms;
+}
+.track i[data-done] {
+  background: var(--tape);
+}
+/* Where you are is the thick one, not only another colour. */
+.track i[data-here] {
+  height: 100%;
+}
+.track i[data-here]:not([data-done]) {
+  background: var(--mat-ink);
+}
+
+.top dialog {
+  --focus: light-dark(var(--ink), var(--mat-ink));
+}
+.list {
+  margin-inline: -0.6rem;
+}
+.list button {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  text-align: left;
+}
+.list button:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.list button[aria-current] {
+  background: var(--green-soft);
+}
+.list i {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 700;
+}
+.list i:empty {
+  visibility: hidden;
+}
+.list i[data-done] {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-green);
+}
+.list i svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 3;
+}
+.list b {
+  font-size: var(--t-lead);
+  line-height: 1.3;
+}
+.list small {
+  font-size: var(--t-ui);
+  color: var(--ink-3);
+}
+
+/* A phone lying on its side has no height to spare. */
+@media (height < 30rem) {
+  .top {
+    gap: 0;
+    padding-bottom: 0.4rem;
+  }
+}

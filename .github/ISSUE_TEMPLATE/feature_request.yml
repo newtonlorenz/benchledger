@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a focused maker or agent workflow improvement
+description: Propose something that would make building easier
 title: "[Feature]: "
 labels: [enhancement, needs-triage]
 body:
@@ -20,17 +20,16 @@ body:
   - type: dropdown
     id: stage
     attributes:
-      label: Project stage
+      label: Which part of building is it about?
       options:
-        - Inventory setup
-        - Project planning
-        - BOM and gap analysis
-        - Reuse / inspect / buy
-        - Files and revisions
-        - Build validation
-        - Post-project close-out
-        - Agent integration
-        - Cross-cutting
+        - Setting up the workshop
+        - Knowing what I own
+        - Planning and design
+        - Getting parts
+        - Making (prints, milling, soldering, assembly)
+        - Testing and the next version
+        - Working with assistants
+        - Something else
     validations:
       required: true
   - type: textarea

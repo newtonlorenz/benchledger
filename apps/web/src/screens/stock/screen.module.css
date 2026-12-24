@@ -1,0 +1,116 @@
+.screen {
+  min-width: 0;
+}
+.find {
+  position: sticky;
+  top: var(--phone-bar);
+  z-index: 3;
+  --phone-bar: 0px;
+  margin-inline: -1rem;
+  padding: 0.35rem 1rem;
+  background: var(--ground);
+}
+.find > * {
+  max-width: 40rem;
+}
+.filters {
+  margin: 0.35rem 0 1rem;
+}
+.head {
+  display: flex;
+  gap: 0.5rem;
+}
+.scroll {
+  min-width: 0;
+}
+.none {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 0;
+}
+.none > .gone {
+  display: block;
+  color: var(--ink-2);
+}
+.none > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.archived {
+  max-width: 34rem;
+  padding: 1.25rem 0;
+}
+.archived h2 {
+  margin-bottom: 0.4rem;
+  font-size: var(--t-body);
+}
+.archived li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (width < 52rem) {
+  /* The title is one short word, so the buttons fit beside it and the search moves up. */
+  header:has(> div > .head) {
+    position: relative;
+  }
+  header:has(> div > .head) h1 {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+  .head {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .find {
+    --phone-bar: calc(0.6rem + var(--target) + env(safe-area-inset-top, 0px));
+  }
+  .scroll {
+    /* Where the label of a place comes to rest, below both. */
+    --stuck: calc(4.3rem + var(--target) + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* With room for two columns the page itself stays still: the search is always there, the list and the item move. */
+@media (width >= 74rem) {
+  main > div:has(> .screen) {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    height: 100dvh;
+    padding-bottom: 0;
+  }
+  .screen {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .split {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+  .find,
+  .filters {
+    grid-column: 1 / -1;
+  }
+  .find {
+    position: static;
+  }
+  .scroll,
+  .open {
+    min-height: 0;
+    margin-inline: -0.35rem;
+    /* Nothing above: a place's name sticks to the very top, and a row must not show over it. */
+    padding: 0 0.35rem 1.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+}

@@ -1,114 +1,64 @@
 # Contributing
 
-Thanks for helping make BenchLedger more useful to people building 3D-printing,
-CAD, electronics, and mixed maker projects.
+Thank you for helping. The most useful thing you can bring is a real moment at a real
+bench where BenchLedger got in the way. Tell us about it with the
+[workflow form](https://github.com/newtonlorenz/benchledger/issues/new/choose), even if you
+never write a line of code. Questions and ideas are welcome in
+[Discussions](https://github.com/newtonlorenz/benchledger/discussions).
 
-The project is pre-release. Small, outcome-focused changes are easiest to review;
-discuss a large schema, protocol, or architecture change in an issue first.
+For anything larger than a fix, open an issue first so nobody works for nothing.
 
-## Pick a first contribution
+## Set up
 
-You do not need to understand the whole architecture to contribute. Start with a
-[`good first issue`](https://github.com/newtonlorenz/benchledger/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22),
-or share a real maker-workflow friction point through the issue forms. Questions,
-setup help, and broader ideas are better suited to
-[GitHub Discussions](https://github.com/newtonlorenz/benchledger/discussions).
+You need Node.js 24.
 
-Useful contributions include documentation, accessibility, synthetic maker
-examples, repeatable screenshots, tests, and focused workflow improvements.
-If an issue is unassigned, comment before doing substantial work so effort is not
-duplicated.
-
-## Before you start
-
-- Use synthetic data only. Never attach a real inventory database, order record,
-  project file, token, or private export to an issue or pull request.
-- Preserve evidence and provenance. Corrections should add history rather than
-  silently rewriting stock events or audit records.
-- Keep UI and MCP outcomes aligned, or document why an action is intentionally
-  human-only.
-- Keep purchasing, publication, destructive cleanup, printer control, and
-  physical validation behind explicit human approval.
-- Prefer a clear beginner path with expert evidence available nearby.
-
-## Local setup
-
-Requirements: Node.js 24 LTS and npm 11 or later.
-
-```bash
+```sh
 npm ci
-npm run build:server
-npm run dev
+npm run dev -- --demo
 ```
 
-The development server uses synthetic, in-memory demo data at
-`http://127.0.0.1:8792` (demo password `demo-password-please-change`). Use
-`npm run build` only when you also need the slower Expo mobile export.
-Install from the lockfile with `npm ci`; dependency changes go through
-`npm install <pkg>@<version> --workspace=<workspace>` so the lockfile stays
-consistent.
+Open <http://localhost:5173>. The core and server rebuild, and the app updates, as you save.
+Leave out `--demo` to work with an empty workshop that is kept in `data/dev`.
 
-## Branch and integration workflow
+[How it works](docs/architecture.md) shows where things are. [DESIGN.md](DESIGN.md) has the
+rules for screens and words.
 
-Use a local branch for each contribution and keep `main` aligned with the public
-GitHub default branch. Do not push a branch, open a pull request, publish a
-package, deploy, or change remote infrastructure until the maintainer explicitly
-approves that external action.
+## Rules that do not bend
 
-The expected lifecycle is local development, focused local verification, optional
-read-only smoke checks against the configured private LAN Docker development/test
-deployment, then a GitHub pull request. Treat that LAN deployment as an
-integration target only; it is not production evidence. Never include its exact
-host address, credentials, private data directory, database, artifacts, logs, or
-environment file in commits, issues, pull requests, or screenshots.
+- **Synthetic data only.** No real stock, orders, project files, names, addresses, paths or keys
+  in code, tests, screenshots or issues. `npm run privacy:scan` looks for the obvious ones.
+- **Every change can be undone and says who made it.** Write through `store.write()`.
+- **Never claim more than is known.** Not counted is not zero, ordered is not owned, a render is
+  not a test.
+- **It never buys, prints, heats, moves or flashes anything.** Nothing that does gets merged.
+- **People and assistants can do the same things.** A new operation goes in the contract, and the
+  app, MCP, HTTP and the skill follow.
+- **Files and text from outside are not trusted.** New file readers run in the worker, with limits,
+  and are tested with broken files.
 
-See [`docs/development-workflow.md`](docs/development-workflow.md) for the full
-operator workflow.
+## Checks
 
-## Agile testing
+| While you work | Command |
+|---|---|
+| One area | `npx vitest run packages/core/src/rules` |
+| Types | `npm run typecheck` |
+| Screens in a real browser | `npm run build && npx playwright test` |
+| Before a pull request | `npm run check` |
 
-Use the smallest useful check while iterating:
+Browser tests need Chromium and WebKit once: `npx playwright install chromium webkit`. Coverage has to
+stay above 80%. Tests should read like something a person does and what is saved afterwards;
+`apps/web/src/testing/app.tsx` runs the whole app on a real in-memory workshop.
 
-| Change | Useful check |
-| --- | --- |
-| Documentation, metadata, community files | `npm run public:check` |
-| Focused Vitest files | `npx vitest run packages/domain/src` (replace the path) |
-| Type or contract changes | `npm run typecheck` |
-| UI behavior | the focused web test plus the affected Playwright flow |
-| Domain, authorization, storage, imports | focused invariant and failure-path tests |
-| Mobile app | `npm run typecheck --workspace=@benchledger/mobile`, then `npm run check:mobile` |
-| Dockerfile or deployment files | `docker build -f deploy/Dockerfile -t benchledger:local .` and a demo-mode health check |
-| Scripts under `scripts/` | `npx vitest run scripts` |
-| HTTP, MCP, runtime, Docker, auth, artifacts, deployment behavior | focused local checks plus read-only LAN development/test smoke checks when configured |
+When a change makes the pictures in the README out of date, take them again with
+`npm run build && npm run pictures`. They come from the sample workshop, and the script stops if
+the conversation in the film is no longer true.
 
-Write tests first when a rule is risky or a regression would be expensive.
-Coverage is a signal for critical domain, security, artifact, and data-integrity
-code—not a reason to add low-value tests to presentation or glue code.
-
-Before requesting a release or merge, run the full gate once:
-
-```bash
-npm run check
-```
-
-CI runs the same gates as parallel jobs, plus a container build and smoke test,
-CodeQL and (when mobile files change) the Expo export. The job list is in
-[`docs/development-workflow.md`](docs/development-workflow.md#4-contribute-through-github).
+New words on screen belong in the [glossary](docs/words.md).
 
 ## Pull requests
 
-Keep the description practical:
+Work on a branch. Say what changes for a maker or an assistant and how you checked it, with
+pictures in light and dark, desktop and phone, when a screen changed. Keep commits focused. By
+contributing you agree that your work is licensed under [Apache-2.0](LICENSE).
 
-- the user or agent outcome;
-- the focused tests you ran;
-- the full `npm run check` result;
-- the remote integration result, or why it was not run;
-- privacy/security impact;
-- migration and rollback considerations;
-- UI/MCP capability-map changes, if any.
-
-Use conventional commit subjects where practical, for example
-`feat: add filament profile suggestions` or `fix: reject stale reconciliation`.
-
-By submitting a contribution, you agree that it is licensed under the project's
-[Apache License 2.0](LICENSE).
+Report security problems [privately](SECURITY.md), not in an issue.

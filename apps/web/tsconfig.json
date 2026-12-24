@@ -1,27 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
     "noEmit": true,
-    "allowImportingTsExtensions": false,
-    "types": [
-      "vite/client"
-    ],
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ]
-    }
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "paths": { "@benchledger/core": ["../../packages/core/src/index.ts"], "@benchledger/core/contract": ["../../packages/core/src/contract/index.ts"], "@benchledger/core/contract/*": ["../../packages/core/src/contract/*.ts"], "@benchledger/core/*": ["../../packages/core/src/rules/*.ts"], "@/*": ["./src/*"] }
   },
-  "include": [
-    "src",
-    "vite.config.ts"
-  ]
+  "include": ["src", "vite.config.ts"]
 }

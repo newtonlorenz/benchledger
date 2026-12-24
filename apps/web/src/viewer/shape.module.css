@@ -1,0 +1,112 @@
+/* The object gets everything that is left after the tools; the list takes a column when there is room for one. */
+.shape {
+  display: grid;
+  grid-template: "mat" minmax(0, 1fr) "card" auto "list" auto "tools" auto / minmax(0, 1fr);
+  height: 100%;
+  min-height: min(34rem, 72dvh);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  overflow: hidden;
+}
+.mat {
+  grid-area: mat;
+  position: relative;
+  min-height: 0;
+  background: var(--mat-deep);
+  color: var(--mat-ink);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.canvas:focus-visible {
+  outline: 2px solid var(--mat-ink);
+  outline-offset: -4px;
+}
+.canvas canvas {
+  max-width: none;
+  touch-action: none;
+}
+.shape[data-measuring] .canvas canvas {
+  cursor: crosshair;
+}
+/* The keyboard measures from the middle, so the middle is marked while it is in use. */
+.shape[data-measuring] .canvas:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.6rem);
+  border: 1px solid var(--mat-ink);
+  border-radius: 50%;
+}
+.caption {
+  position: absolute;
+  inset: 0.5rem auto auto 0.5rem;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 1rem);
+  pointer-events: none;
+}
+.caption button {
+  color: var(--mat-ink);
+  pointer-events: auto;
+}
+.caption p {
+  padding: 0.1rem 0.5rem 0.15rem;
+  border-radius: var(--r-1);
+  /* The ruler's numbers can end up right behind it. */
+  background: color-mix(in oklab, var(--mat-deep) 82%, transparent);
+  font-size: var(--t-ui);
+  color: var(--mat-ink-2);
+}
+.caption b {
+  color: var(--mat-ink);
+}
+.caption i {
+  display: inline-block;
+  margin-right: 0.35rem;
+  vertical-align: -0.05em;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--mat-line-strong);
+  border-radius: 50%;
+}
+.caption .ghost {
+  background: var(--coming-fill);
+}
+
+.loading {
+  position: relative;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: var(--mat-deep);
+}
+.loading > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  object-fit: contain;
+  opacity: 0.55;
+}
+.loading progress {
+  position: absolute;
+  inset: auto auto 1rem 50%;
+  translate: -50% 0;
+  width: min(14rem, 60%);
+  height: 0.4rem;
+}
+
+/* On a phone the object gets the whole width of the sheet. */
+@media (width < 40rem) {
+  .shape {
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+}
+@media (width >= 52rem) {
+  .shape[data-list] {
+    grid-template: "mat list" minmax(0, 1fr) "card list" auto "tools list" auto / minmax(0, 1fr) 17.5rem;
+  }
+}

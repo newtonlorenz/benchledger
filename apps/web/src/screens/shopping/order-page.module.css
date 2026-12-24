@@ -1,0 +1,142 @@
+.columns {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.main {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  padding-bottom: 0.25rem;
+}
+/* What is left to do with what came. */
+.todo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.4rem 1.15rem 0.8rem;
+}
+.todo > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.todo p {
+  color: var(--fair);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, auto) minmax(5rem, auto);
+  align-items: start;
+  gap: 0 1.25rem;
+  padding: 0.75rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.what h3 {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.what a {
+  text-decoration: none;
+}
+.what a:hover {
+  text-decoration: underline;
+}
+.what p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.2rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.what p:empty {
+  display: none;
+}
+.what p a {
+  text-decoration: underline;
+}
+.count,
+.paid {
+  text-align: right;
+}
+.count {
+  font-weight: 600;
+}
+.sums {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 1.15rem 0.8rem;
+  border-top: 1px solid var(--line-strong);
+}
+.sums > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.25rem;
+}
+.sums dt {
+  color: var(--ink-2);
+}
+.sums dd {
+  min-width: 5rem;
+  text-align: right;
+}
+
+.side {
+  grid-area: 1 / 2 / span 2;
+}
+.details {
+  display: grid;
+  gap: 0.9rem;
+}
+.note {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .side {
+    grid-area: auto;
+  }
+}
+@media (width < 40rem) {
+  .todo > div {
+    flex: 1 1 100%;
+  }
+  .todo > div > * {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+  }
+  .line {
+    gap: 0 0.75rem;
+    grid-template: auto 1fr / minmax(0, 1fr) auto;
+  }
+  .paid {
+    grid-column: 2;
+    font-size: var(--t-ui);
+    color: var(--ink-2);
+  }
+  .what {
+    grid-row: 1 / span 2;
+  }
+}

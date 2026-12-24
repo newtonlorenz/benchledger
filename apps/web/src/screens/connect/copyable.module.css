@@ -1,0 +1,49 @@
+.copyable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--inset);
+}
+.copyable pre {
+  align-self: center;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  overflow: auto;
+  /* Wrapped rather than scrolled sideways, so all of it can be seen on a phone. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--t-small);
+  line-height: 1.55;
+}
+.copyable code {
+  font: inherit;
+}
+.words {
+  align-items: center;
+}
+.words p {
+  padding: 0.2rem 0.35rem;
+}
+.note {
+  grid-column: 1 / -1;
+  padding: 0 0.35rem;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+@media (width < 40rem) {
+  .copyable:not(.words) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The same in the narrow box beside the assistants. */
+@container (width < 20rem) {
+  .copyable:not(.words) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

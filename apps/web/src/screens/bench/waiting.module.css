@@ -1,0 +1,165 @@
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  padding: 0.85rem 0.75rem 0.85rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.picture {
+  width: 4.5rem;
+  height: 3.4rem;
+}
+.text {
+  grid-column: 2;
+  min-width: 0;
+}
+.row:not(:has(.picture)) .text {
+  grid-column: 1 / 3;
+}
+.text h3 {
+  line-height: 1.3;
+}
+.text p {
+  margin-top: 0.15rem;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.detail p {
+  /* Assistants explain choices line by line. */
+  white-space: pre-line;
+}
+.detail button {
+  min-height: var(--target);
+  margin: -0.5rem 0 -0.6rem -0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.text .from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  font-size: var(--t-small);
+}
+/* The project is a small word with room around it for a finger. */
+.text .from a {
+  padding-block: 0.6rem;
+  margin-block: -0.6rem;
+}
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.number {
+  width: 9rem;
+}
+.words {
+  width: 17rem;
+}
+
+.row[data-wide] .answer {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+}
+.row[data-wide]:not(:has(.picture)) .answer {
+  grid-column: 1 / -1;
+}
+.row[data-wide] > button {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: start;
+  margin-top: -0.3rem;
+}
+
+@media (width < 68rem) {
+  .row,
+  .row[data-wide] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .row > button,
+  .row[data-wide] > button {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: -0.4rem;
+  }
+  .answer,
+  .row[data-wide] .answer {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+@media (width < 40rem) {
+  /* The title sits beside the picture and the menu, and the explanation gets the whole width. */
+  .row,
+  .row[data-wide] {
+    gap: 0.5rem 0.75rem;
+  }
+  .text {
+    display: contents;
+  }
+  .text h3 {
+    grid-column: 1 / 3;
+    align-self: center;
+  }
+  .row:has(.picture) h3 {
+    grid-column: 2;
+  }
+  .text > p,
+  .detail {
+    grid-column: 1 / -1;
+    margin: 0 0.4rem 0 0;
+  }
+  .detail p:not([data-open]) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .row[data-wide] .answer {
+    grid-row: auto;
+  }
+  .picture {
+    width: 3.75rem;
+    height: 2.85rem;
+  }
+  .answer button,
+  .answer input {
+    min-height: 3rem;
+  }
+  .answer {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin-right: 0.4rem;
+  }
+  /* Many short options wrap; two or three share the row; long ones get a row each. */
+  .answer:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row[data-wide] .answer {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .answer:has(.words, .number) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .words,
+  .number {
+    width: auto;
+  }
+}

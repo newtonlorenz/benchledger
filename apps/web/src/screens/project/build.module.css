@@ -1,0 +1,261 @@
+.frame {
+  --strip: calc(4.75rem + env(safe-area-inset-top, 0px));
+  /* Read from an arm's length away, so everything here is larger than the rest of the app. */
+  --say: clamp(2rem, 1.2rem + 3.6vmin, 3.5rem);
+  --read: clamp(1.375rem, 1rem + 1.6vmin, 2rem);
+  --part: clamp(1.1875rem, 0.95rem + 1.1vmin, 1.5rem);
+  display: grid;
+  grid-template: "top" auto "words" 1fr "bar" auto / minmax(0, 1fr);
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--panel);
+  /* Up and down scrolls, sideways turns the page. */
+  touch-action: pan-y pinch-zoom;
+}
+.frame pre {
+  touch-action: auto;
+}
+.frame:not(.pictured) {
+  --read: clamp(1.5rem, 1.05rem + 2vmin, 2.25rem);
+}
+.pictured {
+  grid-template: "top" auto "mat" auto "words" 1fr "bar" auto / minmax(0, 1fr);
+}
+
+.mat {
+  grid-area: mat;
+  height: min(40dvh, 78vw);
+  border-radius: 0;
+}
+.photo {
+  position: absolute;
+  inset: 0.85rem;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.words {
+  grid-area: words;
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+/* The next step comes from the side it lies on, the one before from the other. */
+.photo,
+.words {
+  --from: 2.5rem;
+  animation: arrive 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  translate: var(--drag, 0) 0;
+  transition: translate 160ms;
+}
+.photo[data-way="back"],
+.words[data-way="back"] {
+  --from: -2.5rem;
+}
+.frame[data-dragging] :is(.photo, .words) {
+  transition: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+.words h1 {
+  font-size: var(--say);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.lead,
+.body {
+  font-size: var(--read);
+  line-height: 1.4;
+}
+.lead {
+  color: var(--ink-2);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--part);
+  color: var(--ink-2);
+}
+.facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.facts svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.facts button {
+  margin-inline: -0.9rem;
+}
+.facts .done {
+  color: var(--good);
+}
+.takes {
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--part);
+}
+.takes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+}
+.takes li > :last-child:not(:first-child) {
+  font-size: var(--part);
+}
+.takes li > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.takes small {
+  display: block;
+  font-size: 0.8em;
+  color: var(--ink-2);
+}
+.behind {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border: 0;
+  border-radius: var(--r-2);
+  background: var(--you-soft);
+  font-size: var(--part);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+.behind:hover {
+  text-decoration: underline;
+}
+.behind svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.missing {
+  font-size: var(--read);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.hint {
+  color: var(--ink-3);
+}
+.paper a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  grid-area: bar;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem max(1.25rem, (100% - 54rem) / 2 + 1.25rem) calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.bar button {
+  min-height: 4.75rem;
+  font-size: var(--t-title);
+}
+.bar .marked {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  margin-block: -0.35rem;
+  font-size: var(--t-lead);
+  color: var(--ink-2);
+}
+.marked small {
+  display: block;
+  font-size: var(--t-ui);
+}
+.bar .marked button {
+  min-height: var(--target);
+  font-size: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.back {
+  flex: 1;
+}
+.back:last-child {
+  flex: 0 1 11rem;
+}
+.next {
+  flex: 2;
+}
+
+/* A desk, or a phone lying on its side, where the camera bites into one end: the picture fills one half. */
+@media (width >= 44rem) and (orientation: landscape) {
+  .frame:not(.pictured) :is(.words, .bar) {
+    border-inline: 0 solid transparent;
+    border-inline-width: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  .pictured :is(.words, .bar) {
+    border-right: env(safe-area-inset-right, 0px) solid transparent;
+  }
+  .words {
+    padding: 2.5rem 2.5rem 2rem;
+  }
+  .bar {
+    padding-inline: max(2.5rem, (100% - 54rem) / 2 + 2.5rem);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .pictured {
+    grid-template: "top top" auto "mat words" 1fr "mat bar" auto / minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .pictured .mat {
+    position: sticky;
+    top: var(--strip);
+    align-self: start;
+    height: calc(100dvh - var(--strip));
+  }
+  .photo {
+    inset: 1.5rem;
+  }
+}
+@media (height < 30rem) {
+  .frame {
+    --strip: calc(3.75rem + env(safe-area-inset-top, 0px));
+  }
+  .words {
+    padding-block: 1rem;
+    gap: 0.75rem;
+  }
+  .bar {
+    padding-block: 0.5rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  .bar button {
+    min-height: 3.5rem;
+  }
+}

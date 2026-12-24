@@ -1,0 +1,70 @@
+.menu {
+  position: fixed;
+  inset: auto;
+  min-width: 13.75rem;
+  max-width: calc(100vw - 1rem);
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+@supports (anchor-name: --a) {
+  .menu {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block: 4px;
+    /* A long name stops short of the edge of the screen. Flipping moves this along. */
+    margin-inline-start: 0.5rem;
+  }
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: var(--t-ui);
+  text-align: left;
+}
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+/* The tint alone is hard to see, and Enter presses this one. */
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.item:disabled {
+  opacity: 0.45;
+}
+.item span {
+  min-width: 0;
+  padding-block: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.item svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ink-3);
+}
+/* Room for the tick, so that every name starts on the same line. */
+.tick {
+  flex: none;
+  width: 1.1rem;
+}
+.tick svg {
+  color: var(--green);
+  stroke-width: 3;
+}
+.danger,
+.danger svg {
+  color: var(--bad);
+}

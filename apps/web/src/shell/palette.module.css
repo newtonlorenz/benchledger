@@ -1,0 +1,142 @@
+.palette {
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: min(34rem, calc(100dvh - 2rem));
+  margin-top: min(6rem, 8dvh);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.field svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ink-3);
+}
+/* One cross is enough, and that one closes the search. */
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 3.5rem;
+  border: 0;
+  background: none;
+  font-size: var(--t-lead);
+  outline: none;
+}
+.close {
+  display: none;
+}
+.found {
+  flex: 1;
+  padding: 0.4rem;
+  overflow-y: auto;
+}
+.said {
+  padding: 1rem 1.15rem 0;
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.found .said {
+  padding: 0.6rem 0.75rem 0.25rem;
+}
+.hit {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-2);
+  cursor: pointer;
+}
+/* What Enter opens. The tint alone is hard to see. */
+.active {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.hit > :last-child > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hit b:only-child {
+  white-space: normal;
+}
+.hit small {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  color: var(--ink-3);
+}
+.icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke-width: 1.8;
+}
+.mat {
+  width: 2.5rem;
+  height: 2.1rem;
+  border-radius: 4px;
+}
+.help {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.help svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+@media (pointer: coarse) {
+  .help {
+    display: none;
+  }
+}
+/* On a phone the search is a page: the keyboard takes the lower half, so there is room to pull the last lines above it. */
+@media (width < 40rem) {
+  .palette {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .field {
+    padding: env(safe-area-inset-top, 0px) 0.4rem 0 1rem;
+  }
+  .close {
+    display: grid;
+  }
+  .found {
+    padding-bottom: 45dvh;
+  }
+}

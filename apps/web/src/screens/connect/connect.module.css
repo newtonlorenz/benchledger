@@ -1,0 +1,92 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+.main {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.chat,
+.code ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.code ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.code {
+  display: grid;
+  gap: 0.6rem;
+}
+.code h2 {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  height: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--panel);
+  text-decoration: none;
+}
+.chat .tile {
+  gap: 0.35rem;
+  padding-block: 1rem 1.1rem;
+}
+.tile:hover {
+  border-color: var(--green);
+  background: var(--raised);
+}
+.tile b {
+  font-size: var(--t-body);
+}
+.chat .tile b {
+  font-size: var(--t-title);
+}
+.tile span {
+  display: flex;
+  gap: 0.45rem;
+  font-size: var(--t-ui);
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.tile svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.1rem;
+  color: var(--good);
+}
+.tile .in {
+  font-weight: 600;
+  color: var(--good);
+}
+.tile .later svg {
+  color: var(--ink-3);
+}
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 40rem) {
+  .chat,
+  .code ul {
+    gap: 0.6rem;
+  }
+  .chat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .code ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

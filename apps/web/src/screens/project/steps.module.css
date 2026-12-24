@@ -1,0 +1,19 @@
+.list {
+  padding: 0;
+  overflow: hidden;
+}
+.list > div:first-child:not(:only-child) {
+  padding-top: 1rem;
+}
+.add {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.9rem 1.15rem 1rem;
+}
+.add > :first-child {
+  flex: 1;
+  max-width: 32rem;
+}
+ol:not(:empty) + .add {
+  border-top: 1px solid var(--line);
+}

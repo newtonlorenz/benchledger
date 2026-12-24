@@ -1,0 +1,143 @@
+.row {
+  position: relative;
+  display: grid;
+  grid-template: "picture head end" auto "picture body body" 1fr / 6rem minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  padding: 0.85rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.row:hover {
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+.picture {
+  grid-area: picture;
+  align-self: start;
+  width: 6rem;
+  height: 4.5rem;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+}
+.head {
+  grid-area: head;
+  min-width: 0;
+}
+.head h3 {
+  line-height: 1.3;
+}
+.row[data-open] {
+  background: var(--green-soft);
+}
+/* The whole row opens it. */
+.link {
+  text-decoration: none;
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.row:has(.link:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.facts {
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+}
+.end {
+  grid-area: end;
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 0.1rem;
+}
+.end small {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.state {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.25rem;
+  font-size: var(--t-ui);
+}
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+  color: var(--ink-2);
+}
+.changes > span {
+  max-width: 100%;
+}
+.changes b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.changes i {
+  font-style: normal;
+  color: var(--ink-3);
+}
+.changes[data-changed] {
+  gap: 0.35rem 0.5rem;
+  align-items: baseline;
+}
+/* What was different is what people come here for. */
+.changes[data-changed] > span:not(.since) {
+  padding: 0.05rem 0.5rem 0.1rem;
+  border-radius: var(--r-1);
+  background: var(--green-soft);
+}
+.since {
+  color: var(--ink-3);
+}
+.same {
+  color: var(--ink-3);
+}
+.note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+}
+.note b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (width < 40rem) {
+  .row {
+    grid-template: "picture head" auto "picture end" auto "body body" auto / 4.5rem minmax(0, 1fr);
+    gap: 0.2rem 0.85rem;
+  }
+  .picture {
+    width: 4.5rem;
+    height: 3.75rem;
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.6rem;
+  }
+  .body {
+    margin-top: 0.35rem;
+  }
+  .body:empty {
+    display: none;
+  }
+}

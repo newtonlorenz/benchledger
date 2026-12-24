@@ -1,0 +1,47 @@
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.photos figure {
+  position: relative;
+  width: 6rem;
+  height: 4.75rem;
+  border-radius: var(--r-1);
+  overflow: hidden;
+}
+.photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photos figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  background: color-mix(in oklab, var(--panel) 88%, transparent);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+.photos figcaption svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--good);
+}
+.photos figure[data-state="failed"] {
+  display: grid;
+  width: auto;
+  place-items: center;
+}
+.photos figure[data-state="failed"] img {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+}
+.photos figure[data-state="failed"] button {
+  position: relative;
+}

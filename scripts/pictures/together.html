@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>An assistant and a phone, one workshop</title>
+<link rel="stylesheet" href="../../apps/web/src/styles/tokens.css">
+<style>
+  @font-face {
+    font-family: "Atkinson Hyperlegible Next Variable";
+    src: url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2");
+    font-weight: 200 800;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 880px; height: 700px; overflow: hidden; display: grid; grid-template-columns: 1fr 334px; gap: 36px; padding: 32px 40px 32px 32px; align-items: center;
+    font: 400 16.5px/1.45 var(--font); color: var(--ink); background-color: var(--mat);
+    background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px); background-size: 40px 40px; background-position: -1px -1px;
+  }
+  .chat { height: 636px; background: var(--panel); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; overflow: hidden; }
+  .you { align-self: flex-end; max-width: 88%; padding: 10px 14px; border-radius: 12px 12px 4px 12px; background: var(--green); color: #fff; }
+  .says { max-width: 96%; }
+  .did { display: grid; gap: 6px; justify-items: start; }
+  .did span { padding: 3px 10px; border-radius: 4px; background: var(--tape); color: var(--tape-ink); font-size: 14.5px; }
+  .phone { height: 636px; padding: 9px; border-radius: 38px; background: #0d1512; }
+  .phone img { display: block; width: 100%; height: 100%; border-radius: 30px; object-fit: cover; object-position: top; }
+</style>
+<div class="chat" id="chat"></div>
+<div class="phone"><img id="phone" alt=""></div>
+<script>
+  /** Shows one moment: the conversation so far, and what the phone shows. */
+  window.show = async (lines, picture) => {
+    const chat = document.getElementById("chat");
+    chat.replaceChildren(...lines.map(({ kind, text }) => {
+      const block = document.createElement("div");
+      block.className = kind;
+      if (kind === "did") for (const line of text) block.append(Object.assign(document.createElement("span"), { textContent: line }));
+      else block.textContent = text;
+      return block;
+    }));
+    const phone = document.getElementById("phone");
+    phone.src = picture;
+    await phone.decode();
+    await document.fonts.ready;
+  };
+</script>

@@ -1,0 +1,45 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19.5rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+/* With only one of the two columns there, it takes the whole width. */
+.columns:has(> .aside:empty),
+.columns:has(> .work:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.work,
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+.work:empty,
+.aside:empty {
+  display: none;
+}
+
+@media (width < 74rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    align-items: start;
+  }
+}
+@media (width < 52rem) {
+  .page,
+  .columns,
+  .work,
+  .aside {
+    gap: 1rem;
+  }
+}

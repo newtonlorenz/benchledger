@@ -1,0 +1,106 @@
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+.panels:empty {
+  display: none;
+}
+.rows {
+  display: grid;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+}
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+.rows a,
+.files a {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.rows a {
+  flex: 1;
+}
+.rows a:hover,
+.files a:hover span {
+  text-decoration: underline;
+}
+.rows small,
+.files small {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.state {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.notes {
+  display: grid;
+  gap: 0.9rem;
+}
+.notes article {
+  display: grid;
+  gap: 0.3rem;
+}
+.notes article:not(:first-child) {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.notes h3 button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+}
+.notes h3 button:hover {
+  text-decoration: underline;
+}
+.by {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+.files {
+  display: grid;
+  gap: 0.6rem;
+}
+.files a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+.thumb {
+  width: 3.5rem;
+  height: 2.75rem;
+}
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: -0.5rem 0 -0.5rem 0.25rem;
+}
+.add:empty {
+  display: none;
+}
