@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@benchledger/core": "1.0.0",
-    "@fastify/static": "^10.0.0",
+    "@fastify/static": "^11.0.0",
     "@modelcontextprotocol/node": "2.1.3",
     "@modelcontextprotocol/server": "2.6.0",
     "fastify": "5.12.10",
