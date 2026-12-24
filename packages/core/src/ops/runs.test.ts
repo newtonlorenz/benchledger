@@ -229,6 +229,13 @@ describe("save_run", () => {
       materials: [{ itemId: "I-1", name: "Black PETG", amount: 60, unit: "g" }, { itemId: "I-2", name: "White PLA", amount: 1.5, unit: "g" }]
     });
     expect((await w.ai("save_run", { file: file!.id, materials: [{ item: "Black PETG" }] })).run.materials).toEqual([{ itemId: "I-1", name: "Black PETG", amount: 61.5, unit: "g" }]);
+
+    // What the slice says is in grams, whatever unit the line asks for.
+    const inKilos = await w.ai("save_run", { file: file!.id, materials: [{ item: "Black PETG", unit: "kg" }], outcome: "good" });
+    expect(inKilos.run.materials).toEqual([{ itemId: "I-1", name: "Black PETG", amount: 0.0615, unit: "kg" }]);
+    expect(await quantity(w, "Black PETG")).toBe(438.5);
+    const inMeters = await w.ai("save_run", { file: file!.id, materials: [{ item: "White PLA", amount: 2, unit: "m" }, { item: "Black PETG", unit: "m" }] });
+    expect(inMeters.run.materials).toMatchObject([{ amount: 2, unit: "m" }, { amount: 1.5, unit: "g" }]);
   });
 
   it("says when a slow computer has not read the file yet, and fills the gaps the next time", async () => {

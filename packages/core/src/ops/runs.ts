@@ -196,8 +196,13 @@ function toMaterial(tx: Tx, use: NonNullable<RunInput["materials"]>[number], lin
   const guess = use.item === undefined && use.name ? guessItem(tx, use.name) : undefined;
   const item = use.item ? resolve(tx, "items", use.item) : guess?.sure ? guess.item : undefined;
   if (!item && !use.name) throw new BenchError("invalid", "Each material needs a stock item or a name.");
-  const measured = use.amount === undefined && slice ? sliceAmount(slice, lines, index) : null;
-  return { itemId: item?.id ?? null, name: use.name ?? item!.name, amount: use.amount ?? measured, unit: use.unit ? normalUnit(use.unit) : measured !== null ? "g" : (item?.unit ?? "g") };
+  const line = { itemId: item?.id ?? null, name: use.name ?? item!.name };
+  const unit = use.unit ? normalUnit(use.unit) : null;
+  const grams = use.amount === undefined && slice ? sliceAmount(slice, lines, index) : null;
+  if (grams === null) return { ...line, amount: use.amount ?? null, unit: unit ?? item?.unit ?? "g" };
+  // A slice counts in grams. Where the unit asked for is no weight, the grams stay.
+  const asked = unit ? convert(grams, "g", unit) : null;
+  return asked === null ? { ...line, amount: grams, unit: "g" } : { ...line, amount: asked, unit: unit! };
 }
 
 function sliceAmount(slice: Slice, lines: number, index: number): number | null {
