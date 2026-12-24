@@ -99,6 +99,14 @@ describe("the shopping list", () => {
     await waitFor(() => expect(screen.queryByRole("region", { name: "Ticked things" })).toBeNull());
   });
 
+  it("says that a whole pack comes, and puts all of it into stock", async () => {
+    const { ai, user } = await openApp("/shopping", { seed: (run) => run("save_project", { name: "Bedside lamp", parts: [{ name: "M3 nut", quantity: 20, offers: [{ supplier: "Bolt shop", price: 3, currency: "EUR", packSize: 100 }] }] }) });
+    await user.click(await screen.findByRole("checkbox", { name: "M3 nut" }));
+    expect(screen.getByRole("region", { name: "Ticked things" }).textContent).toMatch(/M3 nut \(100\spcs\)/u);
+    await user.click(screen.getByRole("button", { name: "I got these" }));
+    await waitFor(async () => expect((await ai("get_item", { item: "M3 nut" })).item).toMatchObject({ quantity: 100, setAside: 20, available: 80 }));
+  });
+
   it("ticks a whole cart at once, and lets go of it again", async () => {
     const { user } = await openApp("/shopping", { seed: (run) => run("save_project", { name: "Bedside lamp", parts: ["Dimmer module", "Wood glue"].map((name) => ({ name, quantity: 1, unit: "pcs", offers: [{ supplier: "Volt & Wire", price: 5, currency: "EUR" }] })) }) });
     await user.click(await screen.findByRole("radio", { name: "By shop" }));

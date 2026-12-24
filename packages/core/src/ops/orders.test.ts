@@ -194,6 +194,21 @@ describe("save_order", () => {
     expect((await ai("get_item", { item: "Magnet" })).item.quantity).toBe(8);
   });
 
+  it("fills in whole packs, because the price is for the pack", async () => {
+    const { ai, me } = await workshop();
+    const pack = { supplier: "Bolt shop", price: 3, packSize: 100 };
+    await ai("save_project", { name: "Lamp", stage: "source", parts: [
+      { name: "M3 nut", quantity: 20, offers: [pack] }, { name: "M4 nut", quantity: 100, offers: [pack] }, { name: "M5 nut", quantity: 5, offers: [pack, { ...pack, supplier: "Other shop", packSize: 50 }] }
+    ] });
+    const { order, notes } = await ai("save_order", { supplier: "Bolt shop", lines: [{ need: "L-1", price: 3 }, { need: "L-2" }, { need: "L-3" }] });
+    expect(order.lines.map(({ quantity }) => quantity)).toEqual([100, 100, 5]);
+    expect(notes.slice(0, 2)).toEqual([
+      "No amount was given for M3 nut, so this is what the parts list of Lamp is missing, in whole packs: 100 pcs.", "No amount was given for M4 nut, so this is what the parts list of Lamp is missing: 100 pcs."
+    ]);
+    await me("save_order", { order: "O-1", status: "arrived" });
+    expect((await ai("get_item", { item: "M3 nut" })).item).toMatchObject({ quantity: 100, setAside: 20, available: 80, unitCost: 0.03 });
+  });
+
   it("gives each line of one item its own amount", async () => {
     const { ai, me } = await workshop();
     await ai("save_stock", { items: [{ name: "M3 nut", count: 0 }] });

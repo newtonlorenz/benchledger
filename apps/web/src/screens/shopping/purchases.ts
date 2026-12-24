@@ -243,12 +243,16 @@ export function asText(groups: readonly Group[]): string {
   return [...groups.map((group) => [group.title, ...group.purchases.map((purchase) => line(purchase, group.kind))].join("\n")), end].filter(Boolean).join("\n\n");
 }
 
+/** How much really comes: whole packs, where the shop sells it so. */
+export const boughtIn = ({ offer, quantity }: Pick<Purchase, "offer" | "quantity">): number | null => (offer && quantity !== null ? tidy(offer.packs * offer.offer.packSize) : quantity);
+
 /**
  * Order lines for one purchase. Each project gets its share, and what is bought beyond that is
  * free stock on the last line. Each has its part of the price, and together they cost what the list says.
  */
 export function linesFor(purchase: Purchase): GivenLine[] {
-  const { name, unit, item, projects, quantity: all } = purchase;
+  const { name, unit, item, projects } = purchase;
+  const all = boughtIn(purchase);
   const cost = priceOf(purchase);
   let left = cost?.value ?? 0;
   const line = (quantity: number, last: boolean): GivenLine => {
@@ -257,7 +261,7 @@ export function linesFor(purchase: Purchase): GivenLine[] {
     return { name, unit, quantity, ...(item ? { itemId: item.id } : {}), ...(cost ? { price, currency: cost.currency } : {}) };
   };
   if (projects.length === 0) return [line(all ?? 0, true)];
-  const shared = shares(purchase).filter((share) => share.quantity > 0);
+  const shared = shares({ ...purchase, quantity: all }).filter((share) => share.quantity > 0);
   return shared.map(({ needId, quantity }, at) => ({ ...line(quantity, at === shared.length - 1 || !cost), needId }));
 }
 

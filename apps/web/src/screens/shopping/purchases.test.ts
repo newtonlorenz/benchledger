@@ -144,6 +144,16 @@ describe("turning a purchase into order lines", () => {
     expect(linesFor(priced!).map((share) => [share.price, share.currency])).toEqual([[3.33, "EUR"], [3.33, "EUR"], [3.34, "EUR"]]);
   });
 
+  it("orders whole packs, as the price says, and leaves the rest of the pack to the last", () => {
+    const pack = offer({ price: 3, packSize: 100 });
+    const of = (...lines: ToBuy[]) => linesFor(buying(...lines)[0]!).map(({ quantity, price }) => [quantity, price]);
+    expect(of(line({ quantity: 20, offers: [pack] }))).toEqual([[100, 3]]);
+    expect(of(line({ id: "L-A", quantity: 20, offers: [pack] }), line({ id: "L-B", quantity: 30, projectId: "P-2" }))).toEqual([[20, 0.6], [80, 2.4]]);
+    expect(of(line({ quantity: 120, offers: [pack] }))).toEqual([[200, 6]]);
+    // A shop is known to sell them so, and only the price is not.
+    expect(of(line({ quantity: 20, offers: [{ ...pack, price: null }] }))).toEqual([[100, undefined]]);
+  });
+
   it("points a wish at its item", () => {
     expect(linesFor(inAmount(buying(wish({ item: nuts, unit: "pcs" }))[0]!, 50))).toEqual([{ name: "M3 nut", unit: "pcs", itemId: "I-1", quantity: 50 }]);
   });

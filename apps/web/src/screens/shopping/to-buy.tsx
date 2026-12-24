@@ -12,7 +12,7 @@ import { AddWish } from "./add-wish.js";
 import { inStock } from "./order-state.js";
 import css from "./overview.module.css";
 import { PurchaseRow, textOf } from "./purchase-row.js";
-import { commonShop, linesFor, sayGroupCost } from "./purchases.js";
+import { boughtIn, commonShop, linesFor, sayGroupCost } from "./purchases.js";
 import type { Group, Purchase } from "./purchases.js";
 import { without } from "./ticked.js";
 import type { ChangeTicked, Ticked } from "./ticked.js";
@@ -96,6 +96,12 @@ function GroupRows({ group, ticked, asked, added, change }: { group: Group; tick
   );
 }
 
+/** As it goes into the order or onto the shelf, so in whole packs. */
+function nameAndAmount(purchase: Purchase): string {
+  const amount = boughtIn(purchase);
+  return amount ? `${purchase.name} (${say.amount(amount, purchase.unit)})` : purchase.name;
+}
+
 /** Stays in reach of the thumb while the list scrolls, and says what the ticks are for. */
 function Chosen({ chosen, whenSaid, onOrder, onClear }: { chosen: readonly Purchase[]; whenSaid: (then: () => void) => () => void; onOrder: () => void; onClear: () => void }) {
   const homeless = chosen.filter((purchase) => !purchase.item?.location).length;
@@ -108,7 +114,7 @@ function Chosen({ chosen, whenSaid, onOrder, onClear }: { chosen: readonly Purch
   const got = (): void => save.mutate({ supplier: commonShop(chosen) ?? SOME_SHOP, status: "arrived", checked: true, lines: chosen.flatMap(linesFor).map(({ needId, itemId, name, quantity, unit }) => ({ name, quantity, unit, ...(needId ? { need: needId } : {}), ...(itemId ? { item: itemId } : {}) })) });
   return (
     <div className={css.chosen} data-keep-clear role="region" aria-label="Ticked things">
-      <p><b>{say.plural(chosen.length, "thing")}:</b> {chosen.map(({ name, quantity, unit }) => (quantity ? `${name} (${say.amount(quantity, unit)})` : name)).join(", ")}</p>
+      <p><b>{say.plural(chosen.length, "thing")}:</b> {chosen.map(nameAndAmount).join(", ")}</p>
       <IconButton label="Untick everything" onClick={onClear}><X /></IconButton>
       <div>
         <Button look="main" icon={<PackageCheck />} busy={save.isPending} onClick={whenSaid(got)}>I got these</Button>

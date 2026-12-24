@@ -2,7 +2,7 @@
 import { BenchError } from "../contract/index.js";
 import type { Need, OpParsed, OrderLine, OrderStatus } from "../contract/index.js";
 import { closest, maybeSame, sameThing } from "../rules/match.js";
-import { convert, normalUnit, say } from "../rules/units.js";
+import { convert, normalUnit, say, tidy } from "../rules/units.js";
 import { SOME_SHOP, sameNameKey } from "../rules/words.js";
 import type { Tx } from "../store/store.js";
 import type { ItemRow, NeedRow, OrderRow } from "../store/tables.js";
@@ -165,13 +165,17 @@ function partsLists(tx: Tx): PartsOf {
   };
 }
 
-/** How many, when nobody said: what the project still lacks, else what the shopping list says, else one. */
+/** How many, when nobody said: what the project still lacks, in whole packs, else what the shopping list says, else one. */
 function amountFor(tx: Tx, name: string, unit: string, part: NeedRow | undefined, item: ItemRow | undefined, partsOf: PartsOf, notes: string[]): number {
   const short = part && partsOf(part.projectId).find((need) => need.id === part.id)?.short;
-  const missing = part ? convert(short || part.quantity, part.unit, unit) : null;
+  const lacks = part ? short || part.quantity : 0;
+  // The price is for the pack, so the amount has to be as well.
+  const pack = part && (part.offers.find((offer) => offer.chosen) ?? (part.offers.length === 1 ? part.offers[0] : undefined))?.packSize;
+  const whole = pack ? tidy(Math.ceil(tidy(lacks / pack)) * pack) : lacks;
+  const missing = part ? convert(whole, part.unit, unit) : null;
   const wanted = !part && item?.want ? convert(item.want, item.unit, unit) : null;
   const amount = missing ?? wanted ?? 1;
-  const why = missing !== null ? `what the parts list of ${tx.get("projects", part!.projectId)?.name} ${short ? "is missing" : "asks for"}: ` : wanted !== null ? "what the shopping list says: " : "";
+  const why = missing !== null ? `what the parts list of ${tx.get("projects", part!.projectId)?.name} ${short ? "is missing" : "asks for"}${whole > lacks ? ", in whole packs" : ""}: ` : wanted !== null ? "what the shopping list says: " : "";
   notes.push(`No amount was given for ${name}, so this is ${why}${say(amount, unit)}.`);
   return amount;
 }

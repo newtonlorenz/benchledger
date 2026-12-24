@@ -171,7 +171,7 @@ export const OrderLineInput = z.object({
   item: ref.nullish(),
   need: ref.nullish().describe("Parts-list line it is for"),
   project: ref.optional().describe("Project it is for, when its parts list does not have it yet. It is put on that list. With `need: null` it is never taken for a part that is there already"),
-  quantity: amount.optional().describe("Units, not packs. Left out, it is what the parts list is still missing"),
+  quantity: amount.optional().describe("Units, not packs: one pack of 100 is 100. Left out, it is what the parts list is still missing, in whole packs of its offer"),
   unit: unit.optional(),
   price: money.nullish().describe("For the whole line"),
   remove: z.literal(true).optional()

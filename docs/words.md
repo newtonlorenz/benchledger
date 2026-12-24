@@ -55,6 +55,10 @@ BenchLedger never buys anything. These only write down what happened.
 | **Not counted yet** | The parcel came, but nobody looked inside. **I counted, it is right** settles it. **Something is different** asks how many there really are, line by line. |
 | **Say where it is**, **Say where they are** | Asks for one thing after the other where it lives. |
 
+Where the shop sells packs, the first two write down whole packs: 20 nuts from a pack of 100
+come as 100 nuts, and the 80 that no project needs are free. The bar with the ticked things
+says how many before you press.
+
 ## Projects: where are we?
 
 A project moves through **Idea**, **Designing**, **Getting parts**, **Making**,
