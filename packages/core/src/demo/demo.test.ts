@@ -47,7 +47,8 @@ describe("the demo workshop", () => {
 
   it("opens quickly", () => {
     // Under 7 seconds on a laptop. The limit is loose because tests read the files without helper threads, next to other tests.
-    expect(took).toBeLessThan(45_000);
+    // The machines GitHub lends needed 75 seconds for the same work while coverage was measured.
+    expect(took).toBeLessThan(process.env.CI ? 180_000 : 45_000);
   });
 
   it("shows a workshop with something in every state", async () => {
