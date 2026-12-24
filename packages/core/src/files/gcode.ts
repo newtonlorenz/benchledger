@@ -17,7 +17,8 @@ import type { Slice, SlicerConfig } from "./slicer-config.js";
 const WINDOW = 256 * 1024;
 /** Embedded pictures sit near the start but can be large. */
 const PICTURE_WINDOW = 4 * 1024 * 1024;
-const PICTURE_BLOCK = /^; ?thumbnail(?:_JPG|_PNG)? begin (\d{1,5})[x ](\d{1,5})[^\r\n]*\r?\n((?:; ?[A-Za-z0-9+/=]{0,512} ?\r?\n)+?); ?thumbnail(?:_JPG|_PNG)? end/gmu;
+/** Every space has one place to go. If two could take it, a file full of empty comments would keep this busy for hours. */
+const PICTURE_BLOCK = /^; ?thumbnail(?:_JPG|_PNG)? begin (\d{1,5})[x ](\d{1,5})[^\r\n]*\r?\n((?:;(?: ?[A-Za-z0-9+/=]{1,512})? ?\r?\n)+?); ?thumbnail(?:_JPG|_PNG)? end/gmu;
 
 export async function readGcodeInfo(path: string): Promise<Slice | null> {
   const { head, tail, whole } = await readEnds(path);

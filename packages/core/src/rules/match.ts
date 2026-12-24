@@ -64,7 +64,8 @@ function nameWords(name: string): Words {
 }
 
 /** From 5 V to 12 V is not from 12 V to 5 V. */
-const wayRound = (name: string): string => (sameNameKey(name).match(/\S+ to \S+/gu) ?? []).join();
+const wayRound = (name: string): string =>
+  sameNameKey(name).split(" ").flatMap((word, at, all) => (word === "to" && at > 0 && at < all.length - 1 ? `${all[at - 1]} to ${all[at + 1]}` : [])).join();
 
 /** Two names for one thing: the same words in any order, in one or in many. "Cable gland, PG7" is "Cable glands PG7". */
 export function sameThing(one: string, other: string): boolean {

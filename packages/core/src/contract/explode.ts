@@ -17,8 +17,7 @@ const FURTHEST = 2;
  * order: base, board, lid, screws. Parts that sit side by side move together.
  */
 export function suggestExplosion(parts: readonly PartBounds[]): Record<string, Vector> {
-  const still = Object.fromEntries(parts.map(({ id }): [string, Vector] => [id, [0, 0, 0]]));
-  if (parts.length < 2) return still;
+  if (parts.length < 2) return Object.fromEntries(parts.map(({ id }): [string, Vector] => [id, [0, 0, 0]]));
 
   const size = AXES.map((axis) => highest(parts, axis) - lowest(parts, axis));
   const largest = Math.max(...size, 1e-6);
@@ -45,8 +44,11 @@ export function suggestExplosion(parts: readonly PartBounds[]): Record<string, V
   const scale = total > largest * FURTHEST ? (largest * FURTHEST) / total : 1;
   // Move everything back by half, so the model opens around the point the viewer is looking at.
   const centre = total / 2;
-  for (const { part, shift } of placed) still[part.id]![axis] = Math.round((shift - centre) * scale * 100) / 100;
-  return still;
+  return Object.fromEntries(placed.map(({ part, shift }): [string, Vector] => {
+    const move: Vector = [0, 0, 0];
+    move[axis] = Math.round((shift - centre) * scale * 100) / 100;
+    return [part.id, move];
+  }));
 }
 
 function lowest(parts: readonly PartBounds[], axis: number): number {

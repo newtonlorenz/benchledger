@@ -65,6 +65,7 @@ describe("networkOf", () => {
   it("leaves IPv4 addresses as they are, also when written as IPv6", () => {
     for (const address of ["192.168.1.20", "::ffff:192.168.1.20", "::FFFF:192.168.1.20"]) for (const bits of [64, 48] as const) expect(networkOf(address, bits), address).toBe("192.168.1.20");
     expect(networkOf("unknown")).toBe("unknown");
+    expect(networkOf(`${"%".repeat(100_000)}\n`)).toBe("");
   });
 });
 

@@ -79,12 +79,12 @@ const ASKS_OPENLY = /^(?:which|what|how|where|who|whose|when|why|whether|if|is|a
  * Null when that is not certain, because a button with half an answer is worse than none.
  */
 export function choicesIn(question: string): [string, string] | null {
-  const asked = question.trim();
-  const quotes = [...asked.matchAll(/["\u201c\u201e\u2018][^"\u201c\u201d\u2019]*["\u201d\u2019]/gu)].map((match) => [match.index, match.index + match[0].length] as const);
-  const ors = [...asked.matchAll(/,?\s+or\s+/giu)].filter(({ index }) => !quotes.some(([from, to]) => index > from && index < to));
+  const asked = question.trim().replace(/\s+/gu, " ");
+  const quotes = [...asked.matchAll(/["\u201c\u201e\u2018][^"\u201c\u201d\u201e\u2018\u2019]*["\u201d\u2019]/gu)].map((match) => [match.index, match.index + match[0].length] as const);
+  const ors = [...asked.matchAll(/,? or /giu)].filter(({ index }) => !quotes.some(([from, to]) => index > from && index < to));
   if (ors.length !== 1 || ASKS_OPENLY.test(asked)) return null;
   const [{ index, 0: or }] = ors as [RegExpExecArray];
-  const sides = [asked.slice(0, index), asked.slice(index + or.length).replace(/\s*\?$/u, "")];
+  const sides = [asked.slice(0, index), asked.slice(index + or.length).replace(/\?$/u, "")].map((side) => side.trim());
   // Another comma, sentence or colon belongs to only one of the two, or names a third. "10 or 12 mm" is no answer on its own.
   if (!sides.every((side) => side.length >= 2 && side.length <= 70 && /\p{L}/u.test(side) && !/[,;:?!]|\.(?=\s|$)/u.test(side)) || /^not?\b/iu.test(sides[1]!)) return null;
   return sides.map((side) => `${side[0]!.toUpperCase()}${side.slice(1)}`) as [string, string];

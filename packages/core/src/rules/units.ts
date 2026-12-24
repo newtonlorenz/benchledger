@@ -56,7 +56,7 @@ const FRACTIONS: Record<string, string> = { "½": "1/2", "¼": "1/4", "¾": "3/4
  * pieces: 2.375 sheets of plywood is real. In a price ("money") they are always thousands.
  */
 export function readNumber(text: string, of: string = ""): number | null {
-  const said = text.trim().replace(/\s*([½¼¾⅓⅔⅛])/gu, (_, sign: string) => ` ${FRACTIONS[sign]!}`).trim();
+  const said = text.replace(/[½¼¾⅓⅔⅛]/gu, (sign) => ` ${FRACTIONS[sign]!}`).trim();
   const [, whole, top, bottom] = /^(?:(\d+)\s+)?(\d{1,2})\/([1-9]\d?)$/u.exec(said) ?? [];
   if (bottom) return tidy(Number(whole ?? 0) + Number(top) / Number(bottom));
   const digits = said.replace(/(?<=\d)[\s'’](?=\d{3}(?!\d))/gu, "");

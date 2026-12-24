@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { worked } from "../testing/worked.js";
 import { parseDuration, readGcodeInfo, readGcodeThumbnail } from "./gcode.js";
 import type { Slice } from "./slicer-config.js";
 
@@ -177,5 +178,12 @@ describe("embedded pictures", () => {
     expect(await readGcodeThumbnail(save(`; thumbnail begin 300x300 12\n; aGVsbG8gd29ybGQ=\n; thumbnail end\n${MOVES}`))).toBeNull();
     expect(await readGcodeThumbnail(save(`; thumbnail begin 300x300 12\n; aGVsbG8\n${MOVES}`))).toBeNull();
     expect(await readGcodeThumbnail(save(BAMBU))).toBeNull();
+  });
+
+  it("does not get stuck on a picture that never ends", async () => {
+    const before = worked();
+    expect(await readGcodeThumbnail(save(`; thumbnail begin 300x300 12\n${"; \n".repeat(26)}${MOVES}`))).toBeNull();
+    expect(await readGcodeThumbnail(save(`; thumbnail begin 300x300 12\n${"; \n".repeat(200_000)}`.repeat(4)))).toBeNull();
+    expect(worked() - before).toBeLessThan(1500);
   });
 });

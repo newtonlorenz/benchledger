@@ -393,7 +393,7 @@ export function tableOf(id: string): TableName | undefined {
 
 /** Tidies a typed code: "i12" and "I 12" both mean I-12. Returns null when it is not a code. */
 export function asCode(value: string): string | null {
-  const match = /^\s*([a-z])\s*-?\s*(\d{1,12})\s*$/iu.exec(value);
+  const match = /^([a-z])\s*(?:-\s*)?(\d{1,12})$/iu.exec(value.trim());
   if (!match) return null;
   const letter = match[1]!.toUpperCase();
   return byPrefix.has(letter) || letter === "A" ? `${letter}-${Number(match[2])}` : null;

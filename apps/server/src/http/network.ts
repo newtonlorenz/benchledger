@@ -59,7 +59,7 @@ export function isPrivateHost(host: string): boolean {
  * addresses, and often a /48. IPv4 addresses count one by one.
  */
 export function networkOf(address: string, bits: 64 | 48 = 64): string {
-  const plain = address.replace(/%.*$/u, "").replace(/^::ffff:(?=\d+\.)/iu, "");
+  const plain = address.split("%", 1)[0]!.replace(/^::ffff:(?=\d+\.)/iu, "");
   if (isIP(plain) !== 6) return plain;
   const [start = [], end] = plain.split("::").map((part) => part.split(":").filter((group) => group !== ""));
   const groups = end === undefined ? start : [...start, ...Array<string>(8 - start.length - end.length).fill("0"), ...end];

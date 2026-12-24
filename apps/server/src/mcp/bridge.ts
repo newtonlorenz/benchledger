@@ -12,6 +12,7 @@
  * standard output. The server appends the line that starts it; see download.ts.
  */
 import { randomUUID } from "node:crypto";
+import type { Stats } from "node:fs";
 import { open, realpath, stat } from "node:fs/promises";
 import type { FileHandle } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -130,9 +131,10 @@ export async function openLocalFile(given: string): Promise<LocalFile> {
   const path = toPath(given);
   let real: string;
   let isFile: boolean;
+  let info: Stats;
   try {
     real = await realpath(path);
-    const info = await stat(real);
+    info = await stat(real);
     if (info.isDirectory()) throw new Refusal(`${path} is a folder. Send one file at a time, or zip it first.`);
     isFile = info.isFile();
   } catch (error) {
@@ -146,8 +148,9 @@ export async function openLocalFile(given: string): Promise<LocalFile> {
     throw new Refusal(unreadable(path, error));
   });
   try {
-    // Asked of the open file, so it cannot be swapped for another one in between.
-    const { size } = await handle.stat();
+    // Asked of the open file. One that took its place in between was never checked.
+    const { size, dev, ino } = await handle.stat();
+    if (dev !== info.dev || ino !== info.ino) throw new Refusal(`${path} was replaced while it was being opened. Try again.`);
     if (size === 0) throw new Refusal(`${path} is empty.`);
     const { buffer, bytesRead } = await handle.read(Buffer.alloc(8192), 0, 8192, 0);
     if (PRIVATE_KEY.test(buffer.toString("latin1", 0, bytesRead))) throw new Refusal(`${basename(path)} holds a private key, ${NOT_UPLOADED}`);
