@@ -31,12 +31,25 @@ try {
   process.exit(1);
 }
 
-const children = [
-  node([tsc, "-p", "packages/core/tsconfig.build.json", "--watch", "--preserveWatchOutput"]),
-  node([tsc, "-p", "apps/server/tsconfig.build.json", "--watch", "--preserveWatchOutput"]),
-  node(["--watch", "--watch-preserve-output", "apps/server/dist/cli.js", "serve", ...process.argv.slice(2)]),
-  node([vite], { cwd: join(root, "apps/web") })
-];
+/** Compiles again whenever a file changes. `ready` settles once the first pass has written its files. */
+const watch = (workspace) => {
+  const child = node([tsc, "-p", `${workspace}/tsconfig.build.json`, "--watch", "--preserveWatchOutput"], { stdio: ["inherit", "pipe", "inherit"] });
+  const ready = new Promise((resolve) => {
+    let seen = "";
+    child.stdout.on("data", (chunk) => {
+      process.stdout.write(chunk);
+      if (seen === null) return;
+      seen += chunk;
+      if (!seen.includes("Watching for file changes")) return;
+      seen = null;
+      resolve();
+    });
+  });
+  return { child, ready };
+};
+
+const compilers = [watch("packages/core"), watch("apps/server")];
+const children = [];
 
 let stopping = false;
 const stop = (code) => {
@@ -48,4 +61,13 @@ const stop = (code) => {
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 // One of them ending on its own means the set is incomplete, so end them all.
-for (const child of children) child.on("exit", (code) => stop(code ?? 0));
+const keep = (child) => {
+  children.push(child);
+  child.on("exit", (code) => stop(code ?? 0));
+};
+
+for (const { child } of compilers) keep(child);
+keep(node([vite], { cwd: join(root, "apps/web") }));
+// The first pass writes every file again. A server started before that would restart in the middle of starting.
+await Promise.all(compilers.map(({ ready }) => ready));
+if (!stopping) keep(node(["--watch", "--watch-preserve-output", "apps/server/dist/cli.js", "serve", ...process.argv.slice(2)]));
