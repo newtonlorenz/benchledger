@@ -131,9 +131,7 @@ function shelve(tx: Tx, order: OrderRow, line: OrderLine, location: string | und
   const guess = guessItem(tx, line.name);
   const need = tx.get("needs", line.needId);
   const known = tx.get("items", line.itemId) ?? (need && isThatPart(tx, line.name, need) ? tx.get("items", need.itemId) : undefined) ?? (guess?.sure ? guess.item : undefined);
-  // A price is for one of the unit the thing is kept in: a kilo for 20 euros is 0.02 for each gram.
-  const inUnits = convert(line.quantity, line.unit, known?.unit ?? line.unit);
-  const unitCost = line.price !== null && inUnits ? tidy(line.price / inUnits) : null;
+  const unitCost = priceOfOne(order, line, known);
   if (known) {
     if (known.archivedAt !== null) notes.push(`${known.name} (${known.id}) was archived. It is back in stock.`);
     return tx.update("items", known.id, {
@@ -149,6 +147,23 @@ function shelve(tx: Tx, order: OrderRow, line: OrderLine, location: string | und
   else if (kind !== "part") notes.push(`${added.name} (${added.id}) is new in stock. It is filed as a ${kind}.`);
   giveToWaiting(tx, added, notes, line.needId);
   return added;
+}
+
+/**
+ * A price is for one of the unit the thing is kept in: a kilo for 20 euros is 0.02 for each gram. One purchase
+ * may be on several lines, such as one for each project, and its rounded shares only come right again together.
+ */
+function priceOfOne(order: OrderRow, line: OrderLine, item: ItemRow | undefined): number | null {
+  if (line.price === null) return null;
+  const isSame = (other: OrderLine): boolean => (item && other.itemId ? other.itemId === item.id : nameKey(other) === nameKey(line));
+  let [price, amount] = [0, 0];
+  for (const other of order.lines) {
+    const inUnits = other.price !== null && (other.id === line.id || isSame(other)) ? convert(other.quantity, other.unit, item?.unit ?? line.unit) : null;
+    if (!inUnits) continue;
+    price += other.price!;
+    amount += inUnits;
+  }
+  return amount > 0 ? tidy(price / amount) : null;
 }
 
 const MATERIAL_UNITS = new Set(["g", "kg", "mm", "cm", "m", "sheet", "spool"]);

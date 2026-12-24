@@ -424,3 +424,19 @@ it("puts a thing ordered for a project on its parts list, and one Undo takes bac
   expect((await ai("get_project", { project: "P-1" })).needs.map(({ name }) => name)).toEqual(["Felt pads"]);
   expect((await ai("get_shopping", {})).open).toEqual([]);
 });
+
+it("knows what one costs, however many lines the purchase was split into", async () => {
+  const { ai, me } = await workshop();
+  for (const name of ["Lamp", "Clock", "Tray"]) await ai("save_project", { name, stage: "source", parts: [{ name: "M3 nut", quantity: 1 }] });
+  // Three for two cents: whole cents cannot be shared out evenly.
+  const lines = ["L-1", "L-2", "L-3"].map((need, n) => ({ name: "M3 nut", need, quantity: 1, price: [0.01, 0.01, 0][n]! }));
+  await me("save_order", { supplier: "Shop", status: "arrived", lines: [...lines, { name: "Wire", quantity: 2, unit: "m", price: 3 }, { name: "Wire", quantity: 50, unit: "cm", price: 2 }, { name: "Sticker", quantity: 1 }] });
+  const cost = async (item: string) => (await ai("get_item", { item })).item.unitCost;
+  expect(await cost("M3 nut")).toBe(0.006667);
+  expect(await cost("Wire")).toBe(2);
+  expect(await cost("Sticker")).toBeNull();
+  // One of them comes later, and what is known by then is the same.
+  await me("save_order", { supplier: "Other shop", lines: [{ item: "M3 nut", quantity: 1, price: 0.05 }, { item: "M3 nut", need: "L-3", quantity: 1, price: 0 }] });
+  await me("save_order", { order: "O-2", received: [{ line: "2", quantity: 1 }] });
+  expect(await cost("M3 nut")).toBe(0.025);
+});
