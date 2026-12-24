@@ -1,7 +1,7 @@
 /** Planning, starting and finishing one go at making something. */
 import { BenchError } from "../contract/index.js";
 import type { FileMeta, MachineType, MaterialUse, OpParsed, RunProcess, RunStatus, Specs } from "../contract/index.js";
-import { changeStock, takenByRun } from "../rules/stock.js";
+import { changeStock, lastSeen, takenByRun } from "../rules/stock.js";
 import { convert, normalUnit, say, tidy } from "../rules/units.js";
 import { sameNameKey } from "../rules/words.js";
 import type { Tx } from "../store/store.js";
@@ -216,10 +216,13 @@ function settleMaterials(tx: Tx, run: RunRow, before: ReadonlyMap<string, number
     const events = tx.list("stock_events", { where: `"runId" = ? AND "itemId" = ?`, params: [run.id, itemId] });
     const amount = wanted.get(itemId) ?? 0;
     const already = before.get(itemId) ?? 0;
-    const move = amount === already ? 0 : events.length === 0 ? amount : toMove(takenByRun(tx, run.id).get(itemId)?.amount ?? 0, already, amount);
-    const leave = move !== 0 && countedAfter(known.countedAt, endedAt);
+    const use = takenByRun(tx, run.id).get(itemId);
+    const move = amount === already ? 0 : events.length === 0 ? amount : toMove(use?.amount ?? 0, already, amount);
+    // Whoever looked at the shelf after the run saw what it had left there.
+    const seen = lastSeen(tx, known);
+    const leave = move !== 0 && (use?.recounted || isAfter(seen?.at ?? null, endedAt) || isAfter(known.countedAt, endedAt));
     if (amount > 0 && (events.length > 0 || (move > 0 && !leave))) took = true;
-    if (leave) notes.push(`${known.name} was counted later, so its stock was left alone.`);
+    if (leave) notes.push(`${known.name} was ${seen?.kind === "estimate" ? "estimated" : "counted"} later, so its stock was left alone.`);
     if (move === 0 || leave) continue;
     const outcome = changeStock(tx, itemId, { kind: move > 0 ? "use" : "return", amount: Math.abs(move), reason: run.title, projectId: run.projectId, runId: run.id });
     notes.push(stockNote(outcome, `${say(Math.abs(move), known.unit)} ${move > 0 ? "used" : "put back"}`));
@@ -237,10 +240,10 @@ function settleMaterials(tx: Tx, run: RunRow, before: ReadonlyMap<string, number
 /** How much more to take, or below zero to put back. When there was less on the shelf than the run used, only what was there can go back. */
 const toMove = (taken: number, already: number, amount: number): number => (amount > already ? tidy(amount - already) : Math.min(0, tidy(amount - taken)));
 
-function countedAfter(countedAt: string | null, endedAt: string | null): boolean {
-  if (!countedAt || !endedAt) return false;
+function isAfter(seenAt: string | null, endedAt: string | null): boolean {
+  if (!seenAt || !endedAt) return false;
   // Swedish dates are written as 2026-12-24.
-  return isDay(endedAt) ? new Date(countedAt).toLocaleDateString("sv-SE") > endedAt : Date.parse(countedAt) > Date.parse(endedAt);
+  return isDay(endedAt) ? new Date(seenAt).toLocaleDateString("sv-SE") > endedAt : Date.parse(seenAt) > Date.parse(endedAt);
 }
 
 function perItem(tx: Tx, materials: readonly MaterialUse[], notes: string[]): Map<string, number> {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { FileMeta } from "../contract/index.js";
+import type { FileMeta, OpInput } from "../contract/index.js";
 import type { Workshop } from "../testing/bench.js";
 import { workshop } from "../testing/bench.js";
 
@@ -67,6 +67,27 @@ describe("save_run", () => {
     expect(await quantity(w, "Black PETG")).toBe(500);
     const detail = await w.ai("get_project", { project: "Lamp" });
     expect(detail).toMatchObject({ stage: "design", runs: [], needs: [{ setAside: 200 }] });
+  });
+
+  it.each([["count", "counted"], ["estimate", "estimated"]] as const)("leaves the stock as it was seen after the run, by a later %s", async (look, word) => {
+    const alone = `Black PETG was ${word} later, so its stock was left alone.`;
+    const changes: Omit<OpInput<"save_run">, "run">[] = [{ status: "cancelled" }, { takeStock: false }, { materials: [{ item: "Black PETG", amount: 60 }] }, { materials: [{ item: "Black PETG", amount: 160 }] }];
+    for (const change of changes) {
+      const w = await printing();
+      await w.ai("save_run", { title: "Collar", outcome: "good", materials: [{ item: "Black PETG", amount: 100 }] });
+      w.later(5);
+      await w.me("save_stock", { items: [{ item: "Black PETG", [look]: 340 }] });
+      w.later(5);
+      expect((await w.ai("save_run", { run: "Collar", ...change })).notes, JSON.stringify(change)).toContain(alone);
+      expect(await quantity(w, "Black PETG"), JSON.stringify(change)).toBe(340);
+    }
+    // Also when the run is written down only afterwards.
+    const w = await printing();
+    w.later(60);
+    await w.me("save_stock", { items: [{ item: "Black PETG", [look]: 340 }] });
+    const late = await w.ai("save_run", { title: "Collar", outcome: "good", endedAt: "2026-12-01T09:30:00Z", materials: [{ item: "Black PETG", amount: 100 }] });
+    expect(late).toMatchObject({ run: { stockTaken: false }, notes: [alone] });
+    expect(await quantity(w, "Black PETG")).toBe(340);
   });
 
   it("leaves stock alone when asked, when it was counted later, or when units do not match", async () => {

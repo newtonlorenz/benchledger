@@ -208,6 +208,9 @@ function describeEvent(event: StockEventRow): string {
   return names[event.kind];
 }
 
+/** The last time somebody said how much there is, from a count or a look. */
+export const lastSeen = (tx: Tx, item: ItemRow): StockEventRow | undefined => standing(history(tx, item)).findLast((entry): entry is StockEventRow => entry !== null && isCount(entry));
+
 export interface RunUse {
   /** In the item's unit. Never more than was there to take. */
   amount: number;

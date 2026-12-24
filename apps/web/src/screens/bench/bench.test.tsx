@@ -280,8 +280,8 @@ describe("the Bench", () => {
     const startedAt = ago(30);
     const { ai, user } = await openApp("/", {
       seed: async (run) => {
-        // Counting it after the run began would mean that the run is already in the number.
-        await run("save_stock", { items: [{ name: "PETG orange", kind: "material", unit: "g", estimate: 1000 }] });
+        // Whoever counts or estimates it after the run has the run in the number already, so it is only added here.
+        await run("save_stock", { items: [{ name: "PETG orange", kind: "material", unit: "g", add: 1000 }] });
         await run("save_run", { title: "Lid", process: "print", status: "running", startedAt, estimateMinutes: 60, materials: [{ item: "PETG orange", amount: 31, unit: "g" }] });
       }
     });
