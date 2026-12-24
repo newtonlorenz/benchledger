@@ -90,6 +90,26 @@ describe("save_run", () => {
     expect(await quantity(w, "Black PETG")).toBe(340);
   });
 
+  it("moves only what it used after the last look when a run goes on and is finished again", async () => {
+    const w = await printing();
+    const petg = () => quantity(w, "Black PETG");
+    await w.ai("save_run", { title: "Collar", outcome: "good", materials: [{ item: "Black PETG", amount: 100 }] });
+    w.later(5);
+    await w.me("save_stock", { items: [{ item: "Black PETG", count: 340 }] });
+    w.later(5);
+    await w.me("save_run", { run: "Collar", status: "running" });
+    expect(await petg()).toBe(340);
+    w.later(60);
+    // It printed on after the count, so this time it is taken.
+    await w.me("save_run", { run: "Collar", outcome: "good" });
+    expect(await petg()).toBe(240);
+    await w.ai("save_run", { run: "Collar", materials: [{ item: "Black PETG", amount: 60 }] });
+    expect(await petg()).toBe(280);
+    // What it took before the count is in the count already.
+    expect((await w.ai("remove", { id: "R-1" })).summary).toContain("put back 60 g of Black PETG");
+    expect(await petg()).toBe(340);
+  });
+
   it("leaves stock alone when asked, when it was counted later, or when units do not match", async () => {
     const w = await printing();
     const off = await w.ai("save_run", { title: "A", outcome: "good", takeStock: false, materials: [{ item: "Black PETG", amount: 50 }] });

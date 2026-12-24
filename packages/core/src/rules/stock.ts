@@ -209,13 +209,18 @@ function describeEvent(event: StockEventRow): string {
   return names[event.kind];
 }
 
-/** How much of what a line of an order brought came after the last look at the shelf. Seeing the parcel itself is no such look. */
-export function broughtSince(tx: Tx, item: ItemRow, orderId: string, orderLine: string): number {
+/** What an event moved, in the unit the item has now. */
+const movedBy = (item: ItemRow, entries: readonly Entry[]): number => tidy(entries.reduce((sum, entry) => sum + ((entry && convert(entry.delta, entry.unit, item.unit)) ?? 0), 0));
+
+/** What happened after somebody last looked at the shelf. Whatever came or went before that is in the amount they saw. */
+function sinceLook(tx: Tx, item: ItemRow, isLook: (entry: Entry) => boolean = () => true): Entry[] {
   const entries = standing(history(tx, item));
-  const look = entries.findLastIndex((entry) => isCount(entry) && entry?.orderId !== orderId && (entry !== null || item.quantity !== null));
-  const mine = entries.slice(look + 1).filter((entry) => entry !== null && entry.orderId === orderId && entry.orderLine === orderLine);
-  return tidy(mine.reduce((sum, entry) => sum + (convert(entry!.delta, entry!.unit, item.unit) ?? 0), 0));
+  return entries.slice(entries.findLastIndex((entry) => isCount(entry) && (entry !== null || item.quantity !== null) && isLook(entry)) + 1);
 }
+
+/** How much of what a line of an order brought came after the last look. Seeing the parcel itself is no such look. */
+export const broughtSince = (tx: Tx, item: ItemRow, orderId: string, orderLine: string): number =>
+  movedBy(item, sinceLook(tx, item, (entry) => entry?.orderId !== orderId).filter((entry) => entry?.orderId === orderId && entry.orderLine === orderLine));
 
 /** The last time somebody said how much there is, from a count or a look. */
 export const lastSeen = (tx: Tx, item: ItemRow): StockEventRow | undefined => standing(history(tx, item)).findLast((entry): entry is StockEventRow => entry !== null && isCount(entry));
@@ -223,17 +228,19 @@ export const lastSeen = (tx: Tx, item: ItemRow): StockEventRow | undefined => st
 export interface RunUse {
   /** In the item's unit. Never more than was there to take. */
   amount: number;
-  /** Counted since, so what is on record no longer depends on this run. */
-  recounted: boolean;
+  /** The part of it that was taken after the last look at the shelf. The rest is in what was seen, so it cannot go back. */
+  open: number;
 }
 
 /** What a run has taken out of stock and not given back, by item code. */
 export function takenByRun(tx: Tx, runId: string): Map<string, RunUse> {
+  const events = standing(tx.list("stock_events", { where: `"runId" = ?`, params: [runId] }));
   const taken = new Map<string, RunUse>();
-  for (const event of standing(tx.list("stock_events", { where: `"runId" = ?`, params: [runId] }))) {
-    const item = event && tx.get("items", event.itemId, { includeDeleted: true });
-    const moved = item ? convert(-event.delta, event.unit, item.unit) : null;
-    if (item && moved !== null) taken.set(item.id, { amount: tidy((taken.get(item.id)?.amount ?? 0) + moved), recounted: isSettled(item, since(history(tx, item), event)) });
+  for (const itemId of new Set(events.map((event) => event!.itemId))) {
+    const item = tx.get("items", itemId, { includeDeleted: true });
+    if (!item) continue;
+    const open = sinceLook(tx, item).filter((entry) => entry?.runId === runId);
+    taken.set(itemId, { amount: tidy(-movedBy(item, events.filter((event) => event!.itemId === itemId))), open: tidy(-movedBy(item, open)) });
   }
   return taken;
 }

@@ -124,15 +124,15 @@ function removeRow(tx: Tx, table: TableName, id: string): { projectId: string | 
 function putBack(tx: Tx, run: RunRow): string {
   const back: string[] = [];
   const counted: string[] = [];
-  for (const [itemId, { amount, recounted }] of takenByRun(tx, run.id)) {
+  for (const [itemId, { amount, open }] of takenByRun(tx, run.id)) {
     const item = tx.get("items", itemId, { includeDeleted: true })!;
     if (amount <= 0) continue;
-    if (recounted) {
+    if (open <= 0) {
       counted.push(item.name);
       continue;
     }
-    changeStock(tx, itemId, { kind: "return", amount, reason: "The run was removed", projectId: run.projectId, runId: run.id });
-    back.push(`${say(amount, item.unit)} of ${item.name}`);
+    changeStock(tx, itemId, { kind: "return", amount: open, reason: "The run was removed", projectId: run.projectId, runId: run.id });
+    back.push(`${say(open, item.unit)} of ${item.name}`);
   }
   const left = counted.length === 1 ? `. ${counted[0]} was counted after it, so its amount was left alone` : `. ${list(counted)} were counted after it, so their amounts were left alone`;
   return `${back.length ? ` and put back ${list(back)}` : ""}${counted.length ? left : ""}`;
