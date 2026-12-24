@@ -58,6 +58,8 @@ export interface StockEventRow extends BaseRow {
   projectId: string | null;
   runId: string | null;
   orderId: string | null;
+  /** Which line of the order brought it. Several can bring the same thing. */
+  orderLine: string | null;
   /** For a reversal: the event it takes back. */
   reverses?: string | null;
   actor: Actor;
@@ -278,7 +280,7 @@ export const TABLES: { [K in TableName]: TableSpec<K> } = {
     columns: {
       itemId: "text", at: "text", kind: "text", delta: "real", before: "real", after: "real", priorConfidence: "text",
       priorCountedAt: "text", priorLevel: "text", unit: "text", reason: "text", projectId: "text", runId: "text",
-      orderId: "text", reverses: "text", actor: "json"
+      orderId: "text", orderLine: "text", reverses: "text", actor: "json"
     },
     indexes: ["itemId", "runId"]
   },

@@ -1,10 +1,10 @@
 /** What came of an order: onto the shelf, held for the project that needs it, and put right when the first word was wrong. */
 import { BenchError } from "../contract/index.js";
 import type { OpParsed, OrderLine } from "../contract/index.js";
-import { changeStock } from "../rules/stock.js";
+import { broughtSince, changeStock } from "../rules/stock.js";
 import { convert, say, tidy } from "../rules/units.js";
 import { SOME_SHOP, sameNameKey } from "../rules/words.js";
-import { NEWEST_FIRST, OLDEST_FIRST } from "../store/store.js";
+import { OLDEST_FIRST } from "../store/store.js";
 import type { Tx } from "../store/store.js";
 import type { ItemRow, OrderRow } from "../store/tables.js";
 import { guessItem, isThatPart, nameKey } from "./resolve.js";
@@ -63,7 +63,7 @@ function bookIn(tx: Tx, order: OrderRow, line: OrderLine, amount: number, locati
   if (inUnit === null) {
     notes.push(`${item.name} is kept in ${item.unit}, not ${line.unit}, so its stock was not changed. Count it.`);
   } else {
-    const now = receiveInto(tx, item.id, inUnit, { checked, orderId: order.id, projectId: need?.projectId ?? null, reason: order.supplier === SOME_SHOP ? SOME_SHOP : `Order from ${order.supplier}` });
+    const now = receiveInto(tx, item.id, inUnit, { checked, orderId: order.id, orderLine: line.id, projectId: need?.projectId ?? null, reason: order.supplier === SOME_SHOP ? SOME_SHOP : `Order from ${order.supplier}` });
     notes.push(stockNote({ item: now, shortBy: 0 }, `${say(inUnit, item.unit)} came`, "now"));
   }
   if (need) {
@@ -85,23 +85,23 @@ function takeBack(tx: Tx, order: OrderRow, line: OrderLine, amount: number, note
   const inUnit = convert(amount, line.unit, item.unit);
   if (inUnit === null) {
     notes.push(`${item.name} is kept in ${item.unit}, not ${line.unit}, so its stock was not changed. Count it.`);
-  } else if (countedSince(tx, item.id, order.id)) {
+    return item.id;
+  }
+  // Whoever counted since saw what was there, with or without what is taken back now.
+  const less = Math.min(inUnit, broughtSince(tx, item, order.id, line.id));
+  if (less <= 0) {
     notes.push(`${item.name} was counted after this came, so its stock was left alone.`);
   } else {
     const need = tx.get("needs", line.needId);
-    const { item: now, shortBy } = changeStock(tx, item.id, { kind: "lost", amount: inUnit, reason: `Less came${from(order)} than was booked in`, projectId: need?.projectId ?? null, orderId: order.id });
-    notes.push(stockNote({ item: now, shortBy: 0 }, `${say(inUnit, item.unit)} less than booked in`, "now") + (shortBy > 0 ? " Some was used already, so count it." : ""));
+    const { item: now, shortBy } = changeStock(tx, item.id, {
+      kind: "lost", amount: less, reason: `Less came${from(order)} than was booked in`, projectId: need?.projectId ?? null, orderId: order.id, orderLine: line.id
+    });
+    notes.push(stockNote({ item: now, shortBy: 0 }, `${say(less, item.unit)} less than booked in`, "now") + (shortBy > 0 ? " Some was used already, so count it." : "")
+      + (less < inUnit ? " The rest came before it was counted, so that was left alone." : ""));
     const there = need?.itemId === item.id && now.quantity !== null ? convert(now.quantity, now.unit, need.unit) : null;
     if (need && there !== null) tx.update("needs", need.id, { setAside: Math.min(need.setAside, there) });
   }
   return item.id;
-}
-
-function countedSince(tx: Tx, itemId: string, orderId: string): boolean {
-  const events = tx.list("stock_events", { where: `"itemId" = ?`, params: [itemId], orderBy: NEWEST_FIRST });
-  const undone = new Set(events.map((event) => event.reverses));
-  const last = events.find((event) => !undone.has(event.id) && (event.orderId === orderId ? event.kind === "receive" : event.kind === "count" || event.kind === "estimate"));
-  return last !== undefined && last.orderId !== orderId;
 }
 
 /** Somebody has seen the parcel. Where nothing lay on the shelf before it, that is as good as a count. */

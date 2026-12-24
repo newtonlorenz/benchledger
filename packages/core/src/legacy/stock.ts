@@ -42,7 +42,7 @@ export function convertStock(old: OldWorkshop, codes: Codes, tally: Tally): Conv
     const { at, kind, delta, before, after, priorConfidence, priorCountedAt, unit, actor } = movement;
     out.events.push({
       id: movement.oldId ? codes.assign("event", movement.oldId, "stock_events") : codes.next("stock_events"), itemId: codes.find("item", item.id)!,
-      at, kind, delta, before, after, priorConfidence, priorCountedAt, priorLevel: null, unit, reason: reason && clip(reason, 500), projectId, runId: null, orderId: null, actor,
+      at, kind, delta, before, after, priorConfidence, priorCountedAt, priorLevel: null, unit, reason: reason && clip(reason, 500), projectId, runId: null, orderId: null, orderLine: null, actor,
       createdAt: at, updatedAt: at
     });
   }

@@ -131,6 +131,34 @@ describe("save_order", () => {
     expect(await hose()).toMatchObject({ quantity: 1.2, confidence: "counted" });
   });
 
+  it("takes back only what came after the last look at the shelf, for each line by itself", async () => {
+    const { ai, me } = await workshop();
+    const nuts = async () => (await ai("get_item", { item: "M3 nut" })).item.quantity;
+    const came = async (line: string, quantity: number) => (await me("save_order", { order: "O-1", received: [{ line, quantity }] })).notes[0];
+    await ai("save_stock", { items: [{ name: "M3 nut", count: 10 }] });
+    await ai("save_order", { supplier: "Shop", lines: [{ item: "M3 nut", quantity: 5 }, { item: "M3 nut", quantity: 5 }] });
+    await came("1", 5);
+    await me("save_stock", { items: [{ item: "M3 nut", count: 12 }] });
+    await came("2", 5);
+    expect(await nuts()).toBe(17);
+    // Whoever counted 12 had the first five in hand, or saw that they were not there.
+    expect(await came("1", 0)).toBe("M3 nut was counted after this came, so its stock was left alone.");
+    expect(await nuts()).toBe(17);
+    expect(await came("2", 3)).toBe("M3 nut: 2 pcs less than booked in, 15 pcs now.");
+    // Some of a line before the count, and some after it.
+    await came("1", 4);
+    await me("save_stock", { items: [{ item: "M3 nut", estimate: 20 }] });
+    await came("1", 6);
+    expect(await nuts()).toBe(22);
+    expect(await came("1", 1)).toBe("M3 nut: 2 pcs less than booked in, 20 pcs now. The rest came before it was counted, so that was left alone.");
+    expect(await nuts()).toBe(20);
+    // What was undone in between is as if it never happened.
+    await came("2", 5);
+    await me("save_stock", { items: [{ item: "M3 nut", count: 9 }] });
+    await me("undo", {});
+    expect(await came("2", 3)).toBe("M3 nut: 2 pcs less than booked in, 20 pcs now.");
+  });
+
   it("counts what came once the person has seen it, but not what lay there before", async () => {
     const { ai } = await workshop();
     await ai("save_stock", { items: [{ name: "Glue" }] });

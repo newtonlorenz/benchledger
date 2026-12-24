@@ -15,6 +15,7 @@ export interface StockChange {
   projectId?: string | null;
   runId?: string | null;
   orderId?: string | null;
+  orderLine?: string | null;
   at?: string;
 }
 
@@ -59,7 +60,7 @@ export function changeStock(tx: Tx, itemId: string, change: StockChange): StockO
 
   record(tx, item, {
     at, kind: change.kind, after, delta: after === null ? (change.kind === "return" ? change.amount : -change.amount) : tidy(after - (before ?? 0)),
-    reason: change.reason ?? null, projectId: change.projectId ?? null, runId: change.runId ?? null, orderId: change.orderId ?? null
+    reason: change.reason ?? null, projectId: change.projectId ?? null, runId: change.runId ?? null, orderId: change.orderId ?? null, orderLine: change.orderLine ?? null
   });
   const next = tx.update("items", itemId, { quantity: after, confidence, countedAt, level: after === null ? item.level : null }, { ledger: true });
   return { item: next, shortBy };
@@ -76,7 +77,7 @@ function withMore(tx: Tx, item: ItemRow, added: Confidence | undefined): Confide
   return confidence !== "unverified" && incoming === "unverified" ? "estimated" : weaker(confidence, incoming);
 }
 
-type Recorded = Pick<StockEventRow, "at" | "kind" | "after" | "delta" | "reason" | "projectId" | "runId" | "orderId"> & { reverses?: string };
+type Recorded = Pick<StockEventRow, "at" | "kind" | "after" | "delta" | "reason" | "projectId" | "runId" | "orderId" | "orderLine"> & { reverses?: string };
 
 function record(tx: Tx, item: ItemRow, event: Recorded): void {
   tx.insert("stock_events", {
@@ -143,7 +144,7 @@ export function reverseStock(tx: Tx, eventId: string): string | undefined {
   record(tx, item, {
     at: tx.at, kind: "reversal", after, reason: `Undone: ${describeEvent(event)}`,
     delta: item.quantity === null && after === null ? (convert(-event.delta, event.unit, item.unit) ?? 0) : tidy((after ?? 0) - (item.quantity ?? 0)),
-    projectId: event.projectId, runId: event.runId, orderId: event.orderId, reverses: event.id
+    projectId: event.projectId, runId: event.runId, orderId: event.orderId, orderLine: event.orderLine, reverses: event.id
   });
   tx.update("items", item.id, next, { ledger: true });
   if (recounted) return `${item.name} was counted after that, so its amount was left alone`;
@@ -206,6 +207,14 @@ function describeEvent(event: StockEventRow): string {
     count: "a count", estimate: "an estimate", add: "an addition", use: "a use", receive: "a delivery", return: "a return", lost: "a loss", reversal: "an undo"
   };
   return names[event.kind];
+}
+
+/** How much of what a line of an order brought came after the last look at the shelf. Seeing the parcel itself is no such look. */
+export function broughtSince(tx: Tx, item: ItemRow, orderId: string, orderLine: string): number {
+  const entries = standing(history(tx, item));
+  const look = entries.findLastIndex((entry) => isCount(entry) && entry?.orderId !== orderId && (entry !== null || item.quantity !== null));
+  const mine = entries.slice(look + 1).filter((entry) => entry !== null && entry.orderId === orderId && entry.orderLine === orderLine);
+  return tidy(mine.reduce((sum, entry) => sum + (convert(entry!.delta, entry!.unit, item.unit) ?? 0), 0));
 }
 
 /** The last time somebody said how much there is, from a count or a look. */

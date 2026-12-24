@@ -285,7 +285,7 @@ function colorOf(item: ItemRow | undefined): string | null {
 }
 
 /** Used by deliveries: put this many on the shelf. */
-export function receiveInto(tx: Tx, itemId: string, amount: number, about: { checked: boolean; orderId: string; projectId: string | null; reason: string }): ItemRow {
-  const { item } = changeStock(tx, itemId, { kind: "receive", amount, confidence: about.checked ? "counted" : "unverified", orderId: about.orderId, projectId: about.projectId, reason: about.reason });
+export function receiveInto(tx: Tx, itemId: string, amount: number, about: { checked: boolean; orderId: string; orderLine: string; projectId: string | null; reason: string }): ItemRow {
+  const { item } = changeStock(tx, itemId, { kind: "receive", amount, confidence: about.checked ? "counted" : "unverified", orderId: about.orderId, orderLine: about.orderLine, projectId: about.projectId, reason: about.reason });
   return item.want === null ? item : tx.update("items", item.id, { want: item.want > amount ? tidy(item.want - amount) : null });
 }
