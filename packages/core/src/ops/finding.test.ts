@@ -105,3 +105,44 @@ it("knows whether an amount still is what was counted", async () => {
   await ai("save_stock", { items: [{ item: "I-1", use: 5, unit: "g" }] });
   expect(await item()).toMatchObject({ quantity: 0.7, sinceCount: -0.1 });
 });
+
+describe("what came or went since the count, when it all is saved at once", () => {
+  const screws = "M3 x 8 screws";
+  async function saved(...items: Items) {
+    const w = await stocked(items);
+    return { ...w, item: async () => (await w.ai("get_item", { item: "I-1" })).item };
+  }
+
+  it("takes what is named after the count for used or added since", async () => {
+    const used = await saved({ name: screws, count: 10 }, { name: screws, use: 3 });
+    expect(await used.item()).toMatchObject({ quantity: 7, confidence: "counted", sinceCount: -3 });
+    const added = await saved({ name: screws, count: 10 }, { name: screws, add: 5 });
+    expect(await added.item()).toMatchObject({ quantity: 15, confidence: "counted", sinceCount: 5 });
+  });
+
+  it("leaves out what came before the count, and the count itself", async () => {
+    const { item, ai } = await saved({ name: screws, count: 50 });
+    await ai("save_stock", { items: [{ name: screws, use: 3 }, { name: screws, count: 40 }] });
+    expect(await item()).toMatchObject({ quantity: 40, sinceCount: 0 });
+    await ai("save_stock", { items: [{ name: screws, count: 30 }, { name: screws, count: 20 }, { name: screws, use: 1 }] });
+    expect(await item()).toMatchObject({ quantity: 19, sinceCount: -1 });
+  });
+
+  it("goes back to the count before when the last one is undone", async () => {
+    const { item, ai, me } = await saved({ name: screws, count: 10 }, { name: screws, use: 3 });
+    await ai("save_stock", { items: [{ name: screws, count: 20 }, { name: screws, use: 5 }] });
+    expect(await item()).toMatchObject({ quantity: 15, sinceCount: -5 });
+    await me("undo", { activity: "A-2" });
+    expect(await item()).toMatchObject({ quantity: 7, sinceCount: -3 });
+  });
+
+  it("takes a parcel somebody looked through for seen as a whole", async () => {
+    const { ai, later } = await workshop();
+    const item = async () => (await ai("get_item", { item: "I-1" })).item;
+    await ai("save_order", { supplier: "Bolts and Co", checked: true, lines: [{ name: screws, quantity: 10 }, { name: screws, quantity: 5 }] });
+    expect(await item()).toMatchObject({ quantity: 15, confidence: "counted", sinceCount: 0 });
+    later(60);
+    await ai("save_stock", { items: [{ item: "I-1", use: 4 }] });
+    expect(await item()).toMatchObject({ quantity: 11, sinceCount: -4 });
+  });
+});

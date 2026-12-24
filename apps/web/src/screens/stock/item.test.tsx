@@ -223,11 +223,14 @@ describe("the ledger", () => {
   });
 
   it("says how far a number can be trusted", () => {
-    const counted = anItem("I-1", "Nut", { quantity: 10, confidence: "counted", countedAt: new Date().toISOString() });
+    const now = new Date().toISOString();
+    const counted = anItem("I-1", "Nut", { quantity: 10, confidence: "counted", countedAt: now });
     expect(trust({ ...counted, sinceCount: -1 }, [event({ id: "E-2", kind: "use", delta: -1 }), event({})])).toBe("Counted just now. 1\u00a0pc used since.");
     // Only a name says anything about who it was.
-    const byKim = [event({ actor: { kind: "person", name: "Kim" } })];
+    const byKim = [event({ at: now, actor: { kind: "person", name: "Kim" } })];
     expect([trust(counted, byKim), trust(counted, byKim, "Kim")]).toEqual(["Counted just now by Kim.", "Counted just now by you."]);
+    // A later count that was undone does not take the credit.
+    expect(trust(counted, [event({ id: "E-3", kind: "reversal" }), event({ id: "E-2", at: "2026-06-02T10:00:00.000Z", actor: { kind: "agent", name: "Claude" } }), ...byKim])).toBe("Counted just now by Kim.");
     expect(trust({ ...counted, confidence: "unverified" }, [])).toBe("Nobody has checked this number. Count it when you are next to it.");
     expect(trust(anItem("I-1", "Ties", { level: "plenty" }), [])).toBe("Nobody counts these. It is only a rough idea.");
     expect(trust(anItem("I-1", "Ties"), [])).toBe("");

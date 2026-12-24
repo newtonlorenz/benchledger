@@ -28,7 +28,7 @@ export function trust(item: Item, events: ItemDetail["events"], me = ""): string
     return "";
   }
   if (item.confidence === "counted" && item.countedAt) {
-    const count = events.find((event) => event.kind === "count");
+    const count = events.find((event) => event.kind === "count" && event.at === item.countedAt);
     const since = item.sinceCount ? ` ${say.amount(Math.abs(item.sinceCount), item.unit)} ${item.sinceCount > 0 ? "came" : "used"} since.` : "";
     return `Counted ${say.ago(item.countedAt)}${count ? by(count) : ""}.${since}`;
   }

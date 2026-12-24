@@ -6,7 +6,7 @@ import type {
 import { sieve } from "../rules/match.js";
 import { isOnlyWanted, judgeNeeds, onShelves } from "../rules/readiness.js";
 import type { Readiness, Shelf } from "../rules/readiness.js";
-import { standing, stockStatus } from "../rules/stock.js";
+import { movedSinceCount, standing, stockStatus } from "../rules/stock.js";
 import { minutesOf } from "../rules/time.js";
 import { convert, tidy } from "../rules/units.js";
 import { sameNameKey } from "../rules/words.js";
@@ -247,12 +247,12 @@ export class Views {
   /** What came or went since the count, in the unit the item has now. It may have been kept in another one at the time. */
   #changedSinceCount(itemId: string): number {
     if (!this.#sinceCount) {
-      this.#sinceCount = new Map();
-      const sums = this.store.db.all<{ itemId: string; was: string; unit: string; change: number }>(
-        `SELECT e.itemId AS itemId, e.unit AS was, i.unit AS unit, SUM(e.delta) AS change FROM stock_events e JOIN items i ON i.id = e.itemId
-         WHERE e.deletedAt IS NULL AND i.countedAt IS NOT NULL AND e.at > i.countedAt GROUP BY e.itemId, e.unit`
+      // Read in one go, because a list shows many items at once.
+      const events = this.store.db.all<Pick<StockEventRow, "id" | "itemId" | "at" | "kind" | "delta" | "unit" | "reverses"> & { countedAt: string; unitNow: string }>(
+        `SELECT e.id, e.itemId, e.at, e.kind, e.delta, e.unit, e.reverses, i.countedAt AS countedAt, i.unit AS unitNow FROM stock_events e JOIN items i ON i.id = e.itemId
+         WHERE e.deletedAt IS NULL AND i.countedAt IS NOT NULL ORDER BY CAST(substr(e.id, 3) AS INTEGER)`
       );
-      for (const { itemId: id, was, unit, change } of sums) this.#sinceCount.set(id, tidy((this.#sinceCount.get(id) ?? 0) + (convert(change, was, unit) ?? 0)));
+      this.#sinceCount = new Map([...Map.groupBy(events, (event) => event.itemId)].map(([id, own]) => [id, movedSinceCount({ countedAt: own[0]!.countedAt, unit: own[0]!.unitNow }, own)]));
     }
     return this.#sinceCount.get(itemId) ?? 0;
   }

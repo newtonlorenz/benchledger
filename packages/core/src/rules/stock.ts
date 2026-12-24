@@ -102,7 +102,7 @@ function history(tx: Tx, item: ItemRow): Entry[] {
 }
 
 /** What still counts. Leaves out undos and what they took back. */
-export function standing(entries: readonly Entry[]): Entry[] {
+export function standing<T extends Pick<StockEventRow, "id" | "kind" | "reverses">>(entries: readonly (T | null)[]): (T | null)[] {
   const takenBack = new Set<string>();
   for (const entry of [...entries].reverse()) if (entry?.reverses && !takenBack.has(entry.id)) takenBack.add(entry.reverses);
   return entries.filter((entry) => entry === null || (entry.kind !== "reversal" && !takenBack.has(entry.id)));
@@ -210,7 +210,7 @@ function describeEvent(event: StockEventRow): string {
 }
 
 /** What an event moved, in the unit the item has now. */
-const movedBy = (item: ItemRow, entries: readonly Entry[]): number => tidy(entries.reduce((sum, entry) => sum + ((entry && convert(entry.delta, entry.unit, item.unit)) ?? 0), 0));
+const movedBy = (item: Pick<ItemRow, "unit">, entries: readonly (Pick<StockEventRow, "delta" | "unit"> | null)[]): number => tidy(entries.reduce((sum, entry) => sum + ((entry && convert(entry.delta, entry.unit, item.unit)) ?? 0), 0));
 
 /** What happened after somebody last looked at the shelf. Whatever came or went before that is in the amount they saw. */
 function sinceLook(tx: Tx, item: ItemRow, isLook: (entry: Entry) => boolean = () => true): Entry[] {
@@ -221,6 +221,14 @@ function sinceLook(tx: Tx, item: ItemRow, isLook: (entry: Entry) => boolean = ()
 /** How much of what a line of an order brought came after the last look. Seeing the parcel itself is no such look. */
 export const broughtSince = (tx: Tx, item: ItemRow, orderId: string, orderLine: string): number =>
   movedBy(item, sinceLook(tx, item, (entry) => entry?.orderId !== orderId).filter((entry) => entry?.orderId === orderId && entry.orderLine === orderLine));
+
+/** What came or went after the count an amount goes back to, in the unit the item has now. `events` are all it ever had, in the order they were recorded. */
+export function movedSinceCount(item: { countedAt: string; unit: string }, events: readonly Pick<StockEventRow, "id" | "at" | "kind" | "delta" | "unit" | "reverses">[]): number {
+  // One save can count something and then use some of it, all at the same time. What stands behind the count came after it.
+  const count = standing(events).findLast((event) => event?.kind === "count" && event.at === item.countedAt);
+  // Without a count of its own it was seen when it arrived, and then the whole parcel was.
+  return movedBy(item, count ? events.slice(events.indexOf(count) + 1) : events.filter((event) => event.at > item.countedAt));
+}
 
 /** The last time somebody said how much there is, from a count or a look. */
 export const lastSeen = (tx: Tx, item: ItemRow): StockEventRow | undefined => standing(history(tx, item)).findLast((entry): entry is StockEventRow => entry !== null && isCount(entry));
