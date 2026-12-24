@@ -1,37 +1,66 @@
-# Third-party licence choices
+# Third-party notices
 
-## node-forge 1.4.0
+BenchLedger is licensed under [Apache-2.0](../LICENSE). It is built on the work
+below, which keeps its own licences. Exact versions are in `package-lock.json`,
+and every installed package carries its full licence text in `node_modules`.
 
-The Expo development toolchain includes node-forge. Its licence permits a choice
-of BSD-3-Clause or GPL-2.0. BenchLedger uses this dependency under BSD-3-Clause.
-This choice applies to this reviewed package/version; the public-source check
-continues to flag other copyleft expressions for review.
+If you pass on a copy of BenchLedger that includes these packages, such as a
+container image, keep their licence files with it.
 
-Source: [node-forge licence](https://github.com/digitalbazaar/forge/blob/v1.4.0/LICENSE).
+## Libraries under the LGPL
 
-New BSD License (3-clause)
-Copyright (c) 2010, Digital Bazaar, Inc.
-All rights reserved.
+These two are separate files that BenchLedger loads when it runs. They are not
+changed, and you can replace them with your own builds.
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
+### occt-import-js and Open CASCADE Technology
 
-- Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
-- Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
-- Neither the name of Digital Bazaar, Inc. nor the names of its contributors
-  may be used to endorse or promote products derived from this software without
-  specific prior written permission.
+Reads STEP files. `occt-import-js` is by Viktor Kovacs. It contains Open CASCADE
+Technology, by OPEN CASCADE SAS, compiled to WebAssembly.
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL DIGITAL BAZAAR BE LIABLE FOR ANY
-DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
-ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+- Licence: GNU Lesser General Public License, version 2.1. Open CASCADE
+  Technology adds an [exception](https://dev.opencascade.org/resources/licensing)
+  for material from its header files.
+- Full texts: `node_modules/occt-import-js/dist/license.occt-import-js.txt` and
+  `license.occt.txt` beside it.
+- Source: [occt-import-js](https://github.com/kovacsv/occt-import-js), which
+  links to the Open CASCADE source it is built from.
+- To use your own build, replace `occt-import-js.js` and `occt-import-js.wasm`
+  in `node_modules/occt-import-js/dist`.
+
+### libvips
+
+Reads and writes images. It is installed with sharp as a prebuilt library named
+`@img/sharp-libvips-*`, chosen for your system.
+
+- Licence: GNU Lesser General Public License, version 3 or later. The prebuilt
+  library also contains other libraries, each listed with its licence in the
+  `README.md` of that package.
+- Source: [libvips](https://github.com/libvips/libvips) and the
+  [build scripts](https://github.com/lovell/sharp-libvips).
+- To use your own build, follow sharp's guide to a
+  [custom libvips](https://sharp.pixelplumbing.com/install#custom-libvips).
+
+## Font
+
+**Atkinson Hyperlegible Next**, packaged by Fontsource. Copyright 2020-2024 The
+Atkinson Hyperlegible Next Project Authors
+([source](https://github.com/googlefonts/atkinson-hyperlegible-next)). Licensed
+under the SIL Open Font License, version 1.1
+([text](https://openfontlicense.org)). The font may be used, changed and shared
+with software, but not sold on its own.
+
+## Other libraries
+
+| Library | Used for | Licence and copyright |
+| --- | --- | --- |
+| [sharp](https://github.com/lovell/sharp) | Previews and thumbnails | Apache-2.0. Copyright 2013 Lovell Fuller and others |
+| [three.js](https://github.com/mrdoob/three.js) | 3D viewer and geometry | MIT. Copyright 2010-2026 three.js authors |
+| [polygon-clipping](https://github.com/mfogel/polygon-clipping) | Cutting copper to board edges and holes | MIT. Copyright 2018 Mike Fogel. Parts copyright 2016 Alexander Milevski |
+| [fflate](https://github.com/101arrowz/fflate) | Reading and writing ZIP files | MIT. Copyright 2026 Arjun Barrett |
+| [Fastify](https://github.com/fastify/fastify) | Web server | MIT. Copyright 2016-present The Fastify team |
+| [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) | Connecting assistants | Apache-2.0, with some earlier parts under MIT. Copyright its contributors |
+| [Zod](https://github.com/colinhacks/zod) | Checking input | MIT. Copyright 2025 Colin McDonnell |
+| [React](https://github.com/facebook/react) | User interface | MIT. Copyright Meta Platforms, Inc. and affiliates |
+
+These libraries are provided "as is", without warranty of any kind. The licence
+of each one has the full terms.

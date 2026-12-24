@@ -1,111 +1,101 @@
-# Security policy
+# Security
 
-BenchLedger stores valuable inventory data, supplier history, project files, and
-agent credentials. Treat every instance as private operational infrastructure.
+## Report a problem privately
 
-## Supported versions
+Use **Security, Report a vulnerability** in this GitHub repository. Do not open an issue, and do not
+send real workshop data, databases or keys. Say which version, what can happen, and how to see it with
+invented data. Fixes go into the latest version.
 
-The current `main` branch receives security fixes. BenchLedger is pre-release;
-there is no stable compatibility or long-term-support promise yet.
+## What BenchLedger protects, and how
 
-## Report a vulnerability privately
+**Who can open it.** A workshop that only its own computer can reach needs no password. When other
+devices can reach it, the first person needs the setup code from the server's log, and chooses
+between open to the network and a password. With a public address a password is required. Passwords
+are stored with scrypt. Wrong attempts are limited to 5 in 15 minutes for each address. With IPv6,
+where one person has many addresses, they are counted for each /64 network, and at most 20 for a /48.
+After many failures from everywhere, checking gets slower and whoever has failed least goes first, so
+one stranger cannot keep you out. Somebody with thousands of separate networks can still make signing
+in slow or fail for a while. Browsers that are signed in already do not notice.
 
-Do not publish a vulnerability, credential, database, or private instance sample
-in an issue or discussion.
+Changing the password signs every browser out. Keys and connected apps keep working until you end them.
+The app and `benchledger password reset` say how many there are, and can end them all.
 
-Use **Security → Report a vulnerability** in the GitHub repository so the
-maintainers can coordinate privately. If that control is unavailable, do not
-transmit sensitive details through an issue, discussion, or other public channel.
+"Open to the network" means everyone on that network can see and change everything. Choose it only at
+home, on a network you trust.
 
-Include the affected version or commit, impact, reproduction steps using
-synthetic data, and any suggested mitigation. Please allow maintainers a
-reasonable opportunity to investigate before disclosure.
+**The switch "Let your phone and other computers in".** It does what `--host 0.0.0.0` does, while
+BenchLedger runs, and the same rules for names, origins, proxies and wrong passwords apply from the
+first request on. It is stricter in these points:
 
-## Security boundaries
+- Only somebody who is signed in at the computer itself can turn it, on or off. It is refused for other
+  devices, for anything that came through a proxy, and for every assistant's key.
+- It never opens a workshop without a password. One is chosen in the same step, and cannot be removed
+  while the switch is on. If the record of it is lost in another way, nobody gets in until the next
+  start, and then the switch is off.
+- It answers IPv4 only, and refuses visitors whose address is not a private one, also when the router
+  or a provider passes them on.
+- Turning it off closes every connection from outside, live updates included, and ends every other session.
+- The choice is kept in the data folder. A zip backup does not carry it to another computer, and `--host` or
+  `BENCHLEDGER_HOST` always wins over it. With either of them, in a container, or with a public address
+  there is no switch.
 
-- Runtime data and secrets live outside the source checkout.
-- Browser writes require an authenticated session and CSRF protection.
-  State-changing browser requests must also be same-origin (`Origin` check),
-  and the server only answers requests whose `Host` is the configured public
-  host, a loopback name or an explicit `BENCHLEDGER_ALLOWED_HOSTS` entry, which
-  blocks DNS rebinding against `lan_open` mode.
-- The session secret must be random; startup rejects the documented
-  placeholder and obviously low-entropy values.
-- MCP writes require revocable, scoped personal access tokens. Deployments using
-  structured token configuration can also enforce expiry.
-- Tokens are stored hashed server-side; plaintext belongs in a client secret
-  store such as macOS Keychain.
-- Uploaded files are size- and quota-limited, hash-checked, and bound to an
-  authorised project or work-item revision. Browser Files and the supported host
-  helper share the 100 MiB limit and format policy, including JSON, ZIP and SVG.
-  BenchLedger never executes or slices them. It does parse some uploads
-  server-side: inventory images are decoded and re-encoded (metadata stripped)
-  with `sharp`, and GLB, STL, STEP and KiCad PCB assembly sources are read and
-  parsed to inspect their geometry. Those parsers are part of the attack
-  surface; keep dependencies current.
-- ZIP archives are stored opaquely for download and are never extracted or
-  executed. SVG previews display verified, escaped source through the 1 MiB text
-  preview, never SVG image Blob URLs, inline markup, objects or iframes.
-- Both authenticated artifact download routes serve attachments
-  (`Content-Disposition: attachment`) with `Cache-Control: no-store`,
-  `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and
-  `Content-Security-Policy: sandbox allow-downloads; default-src 'none'`. The
-  download permission preserves ordinary attachment navigation without enabling
-  scripts or same-origin access. The recorded media type is used only for an
-  allow-list of safe types; others, including SVG, become
-  `application/octet-stream`. Other excluded file types remain excluded.
-- Request bodies are size-limited before authentication (16 KiB on login
-  routes, 2 MiB by default, `BENCHLEDGER_MAX_UPLOAD_BYTES` on upload routes).
-- Responses carry `nosniff`, `Referrer-Policy: no-referrer`, frame denial and
-  a Content-Security-Policy restricting the web app to same-origin scripts.
-- File operations accept logical identifiers, not arbitrary absolute paths.
-- Supplier URLs are recorded but not fetched by the server.
-- Every state mutation is attributable and audited.
-- Purchase execution, printer control, and permanent artifact purge are not MCP
-  capabilities.
+It counts for every network the computer joins, so turn it off on a laptop before you use one you do not
+trust. A program that runs on the computer itself, such as an assistant that can run commands, can reach a
+workshop without a password like you do, and could turn the switch and choose the password. A password set
+beforehand prevents that.
 
-## Browser sessions
+**Proxies and tunnels.** A proxy on the same computer makes every visitor look like you, so a workshop
+without a password would be open to anyone who can reach the proxy. While it has no password because it
+is only local, BenchLedger refuses requests that show signs of a proxy, and pages whose address it does
+not know. A proxy that leaves no signs is not noticed. Always set the two settings below when you use one.
 
-Browser sessions are stateless signed cookies (HMAC with the session secret)
-that expire after eight hours. Logging out clears the cookies in that browser
-but does not revoke a copied cookie value before it expires. Changing the
-workspace password or access mode bumps a durable credential revision and
-invalidates every existing shared session; rotating the session secret
-invalidates all sessions, including named-member sessions. Cookies are
-`HttpOnly` and `SameSite=Lax`, and `Secure` by default whenever the public base
-URL is HTTPS.
+**Browsers.** Session cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` on https. Changes
+need a header that other sites cannot send, and requests started by other sites are refused. The
+server answers only to names and addresses it knows, which stops DNS rebinding. The app runs under a
+content security policy without inline scripts or outside sources, and cannot be framed.
 
-Login attempts are rate-limited per client address: after five failures in 15
-minutes that address receives `429` until the window ends. A workspace-wide
-ceiling (50 failures in 15 minutes, from any address) does not block anyone,
-because a hard global limit would let a burst of wrong guesses lock out every
-user, including one with the correct password. Instead, while the ceiling is
-exceeded every login attempt is delayed by a fixed second before the password
-is checked, and is still checked; correct and wrong passwords are delayed alike.
-These counters are kept in memory, so a server restart clears them. Client
-addresses come from `X-Forwarded-For` only when `BENCHLEDGER_TRUST_PROXY` names
-the trusted proxy hops or addresses (the legacy value `true` means one hop);
-invalid entries are rejected at startup.
+**Assistants.** Each has its own key, which is shown once and stored only as a hash, with full or
+read-only access. Keys cannot make other keys, change who has access, or export everything. Apps that
+connect through the internet use OAuth 2.1 with PKCE, short-lived tokens and refresh tokens that work
+once; one that turns up twice ends the connection. Return addresses must match exactly. Any app may
+register, which gives it nothing until you allow it. Registrations are limited for each address, and the
+oldest that never connected make room for new ones. Each key can follow live updates 6 times at once.
 
-Plain-HTTP access and `Secure` cookies: when `BENCHLEDGER_PUBLIC_BASE_URL` is
-`https://`, cookies are `Secure` by default, so a browser that reaches the same
-server over plain HTTP (for example a LAN IP listed in
-`BENCHLEDGER_ALLOWED_HOSTS`) will not keep a session there. Prefer HTTPS for
-every address. Setting `BENCHLEDGER_SECURE_COOKIES=false` makes plain-HTTP
-sessions work but lets session cookies travel unencrypted on every connection,
-including over HTTPS-capable addresses; only do this on a trusted network.
+What an assistant writes is attributed to it and can be undone. Text in notes, files and links is
+passed to assistants as information. An assistant can still be misled by it, so read what it did, and
+give read-only keys where that is enough.
 
-Reverse proxies and the Host check: the server answers only Hosts on its
-allow-list (`421 host_not_allowed` otherwise). A proxy must forward the
-original `Host` (nginx: `proxy_set_header Host $host;`; Caddy does this by
-default), or the upstream name it uses must be listed in
-`BENCHLEDGER_ALLOWED_HOSTS`. Health probes that address the container by a
-Docker service name need the same entry; the bundled container healthcheck
-uses `127.0.0.1`, which is always allowed.
+**Files.** Uploads are limited in size and total, checked against their hash, and never run. An upload
+link works once and takes one sender at a time, and a refused upload leaves nothing on the disk. Models,
+slices, boards and pictures are read one at a time in a process of their own. It is stopped when it
+needs more than 700 MB of memory (less on a small computer) or 60 seconds, so a file made to use up
+memory costs its preview and not the server. Downloads are sent as attachments with a policy that lets
+nothing in them run. Names and paths from outside never decide where a file is stored.
 
-## Deployment
+The local bridge sends only ordinary files an assistant names. It refuses anything in a hidden folder
+or where programs and browsers keep their data, and files that look like keys, logins or databases,
+also when a link leads there. This stops mistakes and simple tricks. An assistant that can run commands
+on your computer can still read those files itself.
 
-The reference configuration is for a trusted LAN. Do not expose the default
-installation directly to the public internet. Internet-facing deployments need
-a maintained TLS reverse proxy, independent access controls, rate-limit and log
-review, current backups, and a deployment-specific threat review.
+**Backups.** The zip you download in Settings has no password, sessions, keys or connected apps in it,
+and the space they took in the copy is overwritten. It does show everything else in your workshop to
+whoever has it. `benchledger restore` believes nothing in a zip: it checks the database and every file,
+never writes to a place the zip names, and leaves out any key or password somebody put in. The folder that
+`benchledger backup` makes is a full copy, with the hashes of the password and keys.
+
+**What leaves your computer.** Nothing on its own. There is no telemetry and no update check. Links to
+shops are stored, not opened. When an app connects through OAuth with a web address as its name, the
+server reads that one document over https, from public addresses only.
+
+## What it does not protect against
+
+- Somebody with access to the computer or the data folder. Files and database are not encrypted.
+- Plain `http` on a network where others can listen. Use https or a private network there.
+- An assistant's own service. What it reads from your workshop is sent to the company that runs it.
+- Unsafe parts, wiring or settings. Nothing recorded here makes a thing safe to use.
+
+## If you put it on the internet
+
+Use a proxy or tunnel that is kept up to date and adds https, set `BENCHLEDGER_PUBLIC_BASE_URL` and
+`BENCHLEDGER_TRUST_PROXY`, choose a long password, keep backups elsewhere, and update when a new version
+comes out. [Run it at home](docs/self-hosting.md) has the details.

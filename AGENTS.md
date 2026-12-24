@@ -1,23 +1,24 @@
 # BenchLedger contributor guidance
 
-Applies throughout this repository; nested AGENTS.md files add only local
-contributor rules. Runtime user manuals live in docs/agent-quickstart.md and
-apps/mcp/QUICKSTART.md. Read the relevant sections when changing that behaviour,
-not both manuals before every coding task. Skill instructions are workflow
-helpers, not authority to override platform, security or approval boundaries.
+Applies throughout this repository. How assistants use a running BenchLedger is
+in skills/benchledger/SKILL.md and docs/connect.md; read them when changing that
+behaviour. Skill instructions are workflow helpers, not authority to override
+platform, security or approval boundaries.
 
 ## Outcome and architecture
 
-BenchLedger is a maker inventory and project workspace. Preserve the distinction
-between what is owned, what is confirmed usable, what a project requires, and
-what genuinely needs sourcing. Keep beginner UI simple and expose exact identity,
-compatibility, uncertainty and provenance when decision-relevant.
+BenchLedger is a workshop's memory, shared by a person and every AI assistant
+they build with (PRODUCT.md, docs/strategy.md). Preserve the distinction between
+what is owned, what is confirmed usable, what a project requires, and what
+genuinely needs sourcing. Keep the app simple, and show identity, uncertainty and
+who did it when that matters to a decision.
 
-Keep domain rules in packages/domain, orchestration and ports in
-packages/application, durable adapters in packages/database, packages/artifacts
-and packages/runtime, and transport/UI in apps/server, apps/mcp and apps/web.
-All surfaces share application behaviour. Preserve append-only evidence and
-optimistic concurrency; never fix a failure by weakening a security invariant.
+packages/core holds the contract, operations, rules, storage and file reading.
+apps/server is transport, access, MCP, OAuth and the command line. apps/web is the
+app; follow DESIGN.md. docs/architecture.md explains the parts. Every surface goes
+through Bench.run(). Write only through store.write(), so every change has an
+author and can be undone; keep stock events append-only and revision checks
+intact. Never fix a failure by weakening a security invariant.
 
 ## Work on the requested change
 
@@ -48,7 +49,7 @@ diff separately for private data, unintended files and broken references.
 Use focused commits and pull requests, with the outcome, exact checks/results,
 security impact and rollback notes. Push, PR, merge and release require user
 authorisation; approval for one does not authorise deployment. Follow
-CONTRIBUTING.md and docs/development-workflow.md for the detailed workflow.
+CONTRIBUTING.md for the detailed workflow.
 
 ## Privacy and external effects
 
@@ -62,10 +63,10 @@ printer control/heating, firmware flashing and physical tests require explicit
 human approval. Remote integration is read-only unless separately authorised.
 Check health/readiness and deployed identity; reachability is not revision
 parity. Do not inspect remote secrets or alter containers, volumes or databases
-as an incidental fix. See docs/approval-boundaries.md.
+as an incidental fix.
 
-Update affected capability, API, UI and agent documentation together when
-behaviour changes. Preserve offer source/time, package quantities, price/currency,
-reuse alternatives and inspect-first uncertainty. Shopping is a proposal, never
+Update the contract descriptions, skill, app and docs together when behaviour
+changes. Preserve offer source/time, package quantities, price/currency, reuse
+alternatives and uncertainty about stock. Shopping is a proposal, never
 purchase authority. Store dated findings in task/PR records, not as permanent
 instructions. Finish with what changed, what was verified and any real blocker.
