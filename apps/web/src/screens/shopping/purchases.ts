@@ -254,15 +254,17 @@ export function linesFor(purchase: Purchase): GivenLine[] {
   const { name, unit, item, projects } = purchase;
   const all = boughtIn(purchase);
   const cost = priceOf(purchase);
-  let left = cost?.value ?? 0;
-  const line = (quantity: number, last: boolean): GivenLine => {
-    const price = last ? tidy(left) : Math.round((100 * cost!.value * quantity) / all!) / 100;
-    left -= price;
+  let [given, paid] = [0, 0];
+  // Rounded as a running sum, so that whole cents are shared out and the last line never has to give any back.
+  const line = (quantity: number): GivenLine => {
+    given = tidy(given + quantity);
+    const upTo = !cost || !all || given >= all ? (cost?.value ?? 0) : Math.min(cost.value, Math.round((100 * cost.value * given) / all) / 100);
+    const price = tidy(upTo - paid);
+    paid = upTo;
     return { name, unit, quantity, ...(item ? { itemId: item.id } : {}), ...(cost ? { price, currency: cost.currency } : {}) };
   };
-  if (projects.length === 0) return [line(all ?? 0, true)];
-  const shared = shares({ ...purchase, quantity: all }).filter((share) => share.quantity > 0);
-  return shared.map(({ needId, quantity }, at) => ({ ...line(quantity, at === shared.length - 1 || !cost), needId }));
+  if (projects.length === 0) return [line(all ?? 0)];
+  return shares({ ...purchase, quantity: all }).filter((share) => share.quantity > 0).map(({ needId, quantity }) => ({ ...line(quantity), needId }));
 }
 
 /** Who gets how many, first come, first served. */

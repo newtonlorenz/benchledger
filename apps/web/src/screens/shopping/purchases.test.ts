@@ -141,7 +141,22 @@ describe("turning a purchase into order lines", () => {
 
   it("shares the price as well, down to the last cent", () => {
     const [priced] = buying(...["P-1", "P-2", "P-3"].map((projectId) => line({ id: `L-${projectId}`, projectId, offers: [offer({ price: 10, packSize: 3 })] })));
-    expect(linesFor(priced!).map((share) => [share.price, share.currency])).toEqual([[3.33, "EUR"], [3.33, "EUR"], [3.34, "EUR"]]);
+    expect(linesFor(priced!).map((share) => [share.price, share.currency])).toEqual([[3.33, "EUR"], [3.34, "EUR"], [3.33, "EUR"]]);
+  });
+
+  it("never gives a share a price below nothing, however little there is to share", () => {
+    const shared = (price: number, ...amounts: number[]) => {
+      const lines = linesFor(buying(...amounts.map((quantity, at) => line({ id: `L-${at}`, projectId: `P-${at}`, quantity, offers: [offer({ price, packSize: amounts.reduce((sum, one) => sum + one, 0) })] })))[0]!);
+      return lines.map((one) => one.price!);
+    };
+    expect(shared(0.06, ...Array.from({ length: 10 }, () => 1))).toEqual([0.01, 0, 0.01, 0, 0.01, 0.01, 0, 0.01, 0, 0.01]);
+    for (const price of [0.06, 0.008, 0.01, 1, 2.99, 10]) {
+      for (const amounts of [[9, 1], [1, 1, 1], [3, 7, 11, 1], [0.4, 0.35, 0.25]]) {
+        const prices = shared(price, ...amounts);
+        expect(Math.min(...prices)).toBeGreaterThanOrEqual(0);
+        expect(prices.reduce((sum, one) => sum + one, 0)).toBeCloseTo(price, 6);
+      }
+    }
   });
 
   it("orders whole packs, as the price says, and leaves the rest of the pack to the last", () => {

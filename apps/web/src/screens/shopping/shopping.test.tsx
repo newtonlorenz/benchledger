@@ -107,6 +107,18 @@ describe("the shopping list", () => {
     await waitFor(async () => expect((await ai("get_item", { item: "M3 nut" })).item).toMatchObject({ quantity: 100, setAside: 20, available: 80 }));
   });
 
+  it("saves an order of a few cents that several projects share, just as it was filled in", async () => {
+    const { ai, user } = await openApp("/shopping", {
+      seed: async (run) => {
+        for (const name of ["Lamp", "Shelf", "Tray"]) await run("save_project", { name, parts: [{ name: "Washer", quantity: 1, offers: [{ supplier: "Bolt shop", price: 0.01, currency: "EUR", packSize: 3 }] }] });
+      }
+    });
+    await user.click(await screen.findByRole("checkbox", { name: "Washer" }));
+    await user.click(screen.getByRole("button", { name: "I ordered these" }));
+    await user.click(within(await screen.findByRole("dialog", { name: "Add an order" })).getByRole("button", { name: "Save order" }));
+    await waitFor(async () => expect((await ai("get_shopping", {})).open[0]?.lines.map((line) => [line.quantity, line.price])).toEqual([[1, 0], [1, 0.01], [1, 0]]));
+  });
+
   it("ticks a whole cart at once, and lets go of it again", async () => {
     const { user } = await openApp("/shopping", { seed: (run) => run("save_project", { name: "Bedside lamp", parts: ["Dimmer module", "Wood glue"].map((name) => ({ name, quantity: 1, unit: "pcs", offers: [{ supplier: "Volt & Wire", price: 5, currency: "EUR" }] })) }) });
     await user.click(await screen.findByRole("radio", { name: "By shop" }));
