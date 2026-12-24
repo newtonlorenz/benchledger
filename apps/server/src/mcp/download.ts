@@ -35,7 +35,7 @@ export function desktopExtension(origin: string, version: string): Uint8Array {
     display_name: "BenchLedger",
     version,
     description: "Your workshop's memory: stock, machines, projects, prints and lessons.",
-    long_description: "Lets Claude read and update your BenchLedger workshop, and attach files from this computer. BenchLedger never buys anything and never controls a machine.",
+    long_description: "Lets Claude read and update your BenchLedger workshop, and attach files from the folders you choose. BenchLedger never buys anything and never controls a machine.",
     author: { name: "BenchLedger contributors" },
     license: "Apache-2.0",
     server: {
@@ -43,14 +43,19 @@ export function desktopExtension(origin: string, version: string): Uint8Array {
       entry_point: "server/bridge.mjs",
       mcp_config: {
         command: "node",
-        args: ["${__dirname}/server/bridge.mjs"],
+        // An app puts every folder that was chosen here, each as an argument of its own.
+        args: ["${__dirname}/server/bridge.mjs", "--folders", "${user_config.folders}"],
         env: { BENCHLEDGER_URL: "${user_config.url}", BENCHLEDGER_TOKEN: "${user_config.token}" }
       }
     },
     tools: TOOLS.map(({ name, title }) => ({ name, description: title })),
     user_config: {
       url: { type: "string", title: "BenchLedger address", description: "Where you open BenchLedger in a browser.", required: true, default: origin },
-      token: { type: "string", title: "Key", description: "Copy it from Connect an assistant in BenchLedger.", required: true, sensitive: true }
+      token: { type: "string", title: "Key", description: "Copy it from Connect an assistant in BenchLedger.", required: true, sensitive: true },
+      folders: {
+        type: "directory", title: "Folders Claude may attach files from", multiple: true, required: false, default: [],
+        description: "Choose where your models, slices and photos are. Claude cannot take files from anywhere else. Leave it empty to add files yourself."
+      }
     },
     compatibility: { platforms: ["darwin", "win32", "linux"], runtimes: { node: ">=18.0.0" } }
   };

@@ -59,7 +59,7 @@ Ask in the chat when they are there and you need the answer now. Use `ask_maker`
 
 ## Files
 
-Attach the real thing: the model source, the export, the sliced file, the board, photos of the result. The same name in the same version adds a new edition and keeps the older one. A new version starts with its own files, so attach the changed ones again. If `add_file` offers `path`, give the local path. If not, run the upload command it returns. If you can do neither, give the person the project link and ask them to add the file there.
+Attach the real thing: the model source, the export, the sliced file, the board, photos of the result. The same name in the same version adds a new edition and keeps the older one. A new version starts with its own files, so attach the changed ones again. If `add_file` offers `path`, give the local path of a file in one of the folders it names. If not, run the upload command it returns. If you can do neither, give the person the project link and ask them to add the file there.
 
 ## Example: starting a project
 

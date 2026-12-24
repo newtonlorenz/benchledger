@@ -53,7 +53,11 @@ your own again.
 
 Download the extension from the Connect page (`benchledger.mcpb`) and open it. Claude asks
 whether to install it, and then for the key. It runs a small program on your computer that
-passes messages on, and can also send files from your disk when you ask Claude to attach one.
+passes messages on.
+
+It also asks for the folders Claude may attach files from, such as the one with your models.
+Claude can take files from those and from nowhere else. Leave it empty if you would rather add
+files yourself. You can change it later in Claude: Settings, Extensions, BenchLedger.
 
 ## ChatGPT on your computer
 
@@ -141,6 +145,9 @@ dependencies that needs Node.js:
 curl -o benchledger-bridge.mjs http://localhost:8792/connect/bridge.mjs
 BENCHLEDGER_URL=http://localhost:8792 BENCHLEDGER_TOKEN=YOUR_KEY node benchledger-bridge.mjs
 ```
+
+To let the assistant attach files from your computer, add `--folders` and the full path of each
+folder it may take them from. Without it, the bridge opens no files.
 
 ## Teach it good habits
 

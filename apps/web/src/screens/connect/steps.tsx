@@ -69,6 +69,9 @@ function ClaudeOnComputer({ to, away, taken }: StepsProps) {
         <Copyable text={to.key} what="the key" onCopied={taken} />
         <p>The address is filled in already.</p>
       </Step>
+      <Step title="Choose the folders with your models and photos">
+        <p>Claude can attach files from these folders and from nowhere else. Leave it empty if you would rather add files yourself.</p>
+      </Step>
       <Step title="Start a new chat"><p>Claude connects as soon as the extension is turned on.</p></Step>
     </Steps>
   );
@@ -199,6 +202,7 @@ function AnotherApp({ to, taken }: StepsProps) {
         <ButtonLink href={`${to.address}/connect/bridge.mjs`} icon={<Download aria-hidden />} download>Download bridge.mjs</ButtonLink>
         <p>This small file passes messages on. It needs Node 18 or newer. Then add this to the app's MCP settings, with the place where you saved the file instead of <kbd>/full/path/to/bridge.mjs</kbd>.</p>
         <Copyable text={paste.bridgeConfig(to)} what="the command settings" onCopied={taken} />
+        <p>May it attach files from your computer? Then add <kbd>"--folders"</kbd> to <kbd>args</kbd>, and after it the full path of each folder it may take them from.</p>
       </ByHand>
     </>
   );
@@ -213,7 +217,7 @@ const TERMINAL = (app: string): string[] => ["Copy one command and paste it into
 const INSTALLS = (app: string): string[] => [`Press a button. ${app} opens and asks whether to install BenchLedger.`, "Press Install."];
 /** The same in a few words, for somebody who only wants to know what it takes. */
 export const AT_A_GLANCE: Record<AppId, string[]> = {
-  claude: ["Download a small file and open it with the Claude app.", "Press Install, and paste a key that the page shows you."],
+  claude: ["Download a small file and open it with the Claude app.", "Press Install, and paste a key that the page shows you.", "Choose the folders it may attach files from, or none."],
   chatgpt: ["Open Settings in the ChatGPT app and add a server.", "Copy a few words from the page into its form.", "Start ChatGPT again."],
   "claude-code": TERMINAL("Claude Code"), codex: TERMINAL("Codex"), antigravity: TERMINAL("Antigravity"), cursor: INSTALLS("Cursor"), vscode: INSTALLS("VS Code"),
   other: ["Add an MCP server in the settings of your app.", "Copy an address and a key from the page into it."]

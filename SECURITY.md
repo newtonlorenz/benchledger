@@ -72,10 +72,13 @@ needs more than 700 MB of memory (less on a small computer) or 60 seconds, so a 
 memory costs its preview and not the server. Downloads are sent as attachments with a policy that lets
 nothing in them run. Names and paths from outside never decide where a file is stored.
 
-The local bridge sends only ordinary files an assistant names. It refuses anything in a hidden folder
-or where programs and browsers keep their data, and files that look like keys, logins or databases,
-also when a link leads there. This stops mistakes and simple tricks. An assistant that can run commands
-on your computer can still read those files itself.
+The local bridge, which is also in the extension for Claude Desktop, opens files only in the folders you
+chose when you set it up, and none when you chose none. An assistant cannot change that choice, and a
+link that leads out of a folder is refused. Inside these folders an assistant can read every ordinary
+file without asking you again, so choose the ones with your projects and not your whole home folder. The
+bridge still refuses hidden files, places where programs and browsers keep their data, and files that
+look like keys, logins or databases. An assistant that can run commands on your computer does not need
+the bridge to read a file.
 
 **Backups.** The zip you download in Settings has no password, sessions, keys or connected apps in it,
 and the space they took in the copy is overwritten. It does show everything else in your workshop to

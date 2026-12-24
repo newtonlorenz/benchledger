@@ -112,6 +112,7 @@ describe("connecting an assistant", () => {
     expect(tokens).toMatchObject([{ name: "My assistant", client: "other" }]);
     await user.click(screen.getByText("Does it want a command instead of an address?"));
     expect(screen.getByRole("link", { name: "Download bridge.mjs" }).getAttribute("href")).toBe("http://localhost:3000/connect/bridge.mjs");
+    expect(screen.getByText(/full path of each folder it may take them from/u)).toBeTruthy();
   });
 
   it("takes another name without a new key, and says when a new key replaced one somebody had copied", async () => {

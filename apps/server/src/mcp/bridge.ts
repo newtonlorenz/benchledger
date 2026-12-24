@@ -1,12 +1,12 @@
 /**
  * Connects an app that can only start a local command to BenchLedger.
  *
- *   BENCHLEDGER_URL=http://127.0.0.1:8793 BENCHLEDGER_TOKEN=bl_... node bridge.mjs
+ *   BENCHLEDGER_URL=http://127.0.0.1:8793 BENCHLEDGER_TOKEN=bl_... node bridge.mjs --folders ~/Projects
  *
  * It passes messages between the app (one JSON message per line) and the
  * server's /mcp address, unchanged, so it works with every version of the
  * protocol. It adds one ability a distant server cannot have: add_file takes
- * the `path` of a file on this computer.
+ * the `path` of a file on this computer, if it is in a folder the person chose.
  *
  * One file, no dependencies, Node 18 or newer. Only protocol messages go to
  * standard output. The server appends the line that starts it; see download.ts.
@@ -18,7 +18,7 @@ import type { FileHandle } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { Readable, Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
@@ -34,10 +34,10 @@ const VERSION_KEY = "io.modelcontextprotocol/protocolVersion";
 const UPLOAD_KEY = "benchledger/upload";
 /** Long enough for the server to restart, short enough that the app does not give up first. */
 const RETRY_DELAYS_MS = [250, 500, 1000, 2000, 3000, 4000, 4000];
-const PATH_PROPERTY = {
+const pathProperty = (folders: readonly string[]): Json => ({
   type: "string",
-  description: "Full path of a file on this computer. Use it instead of `text` and `base64`, for a file of any size. `name` is then optional. Hidden folders, program data, keys and logins are not sent"
-};
+  description: `Full path of a file on this computer, in ${folders.join(" or ")}. Use it instead of \`text\` and \`base64\`, for a file of any size. \`name\` is then optional. Hidden files, program data, keys and logins are not sent`
+});
 
 const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
 const objectOf = (value: unknown): Json => (isObject(value) ? value : {});
@@ -51,9 +51,11 @@ class Refusal extends Error {}
 export interface Target {
   origin: string;
   token: string;
+  /** Where files may be taken from. The person chooses them, and an assistant cannot. */
+  folders: readonly string[];
 }
 
-/** Reads --url and --token, or BENCHLEDGER_URL and BENCHLEDGER_TOKEN. */
+/** Reads --url and --token, or BENCHLEDGER_URL and BENCHLEDGER_TOKEN, and the folders after --folders. */
 export function readTarget(args: readonly string[], env: Readonly<Record<string, string | undefined>>): Target {
   const flag = (name: string): string | undefined => {
     const at = args.findIndex((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`));
@@ -72,7 +74,23 @@ export function readTarget(args: readonly string[], env: Readonly<Record<string,
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Refusal("BENCHLEDGER_URL should start with http:// or https://.");
   if (!token) throw new Refusal("Set BENCHLEDGER_TOKEN to a key from the Connect page in BenchLedger.");
   if (!/^[\x21-\x7e]+$/u.test(token)) throw new Refusal("BENCHLEDGER_TOKEN has characters that do not belong in it. Copy it again from the Connect page.");
-  return { origin: url.origin, token };
+  return { origin: url.origin, token, folders: foldersIn(args) };
+}
+
+function foldersIn(args: readonly string[]): string[] {
+  const named: string[] = [];
+  let listed = false;
+  for (const arg of args) {
+    if (arg.startsWith("--")) {
+      listed = arg === "--folders";
+      if (arg.startsWith("--folders=")) named.push(arg.slice("--folders=".length));
+    } else if (listed) named.push(arg);
+  }
+  // Where nobody chose a folder, an app may pass on the name of its setting instead.
+  return named.map((folder) => folder.trim()).filter((folder) => folder !== "" && !folder.startsWith("${")).map((folder) => {
+    if (!isAbsolute(folder) && !HOME.test(folder)) throw new Refusal(`"${folder}" is not a full path. Give the full path of each folder after --folders.`);
+    return toPath(folder);
+  });
 }
 
 // ---------------------------------------------------------------- local files
@@ -103,7 +121,11 @@ const SECRET_NAMES = [
 ];
 const NOT_REAL_FILES = /^\/(?:proc|sys|dev)\//u;
 const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/u;
-const NOT_UPLOADED = "so it was not uploaded. If it belongs in the project, the person can open that project in BenchLedger and choose Add files.";
+const BY_HAND = "the person can open the project in BenchLedger and choose Add files.";
+const NOT_UPLOADED = `so it was not uploaded. If it should be there all the same, ${BY_HAND}`;
+const HOME = /^~[\\/]/u;
+/** Keys are short, and where one is tucked into something longer, it is mostly near the top. */
+const LOOKED_THROUGH = 1_000_000;
 
 /** Why a path must not be sent, or null. Checked for the path as given and for where it really leads. */
 export function refusalFor(path: string): string | null {
@@ -126,14 +148,26 @@ export interface LocalFile {
   size: number;
 }
 
-/** Opens a file that is safe to send. The caller closes it. */
-export async function openLocalFile(given: string): Promise<LocalFile> {
+const isIn = (folder: string, path: string): boolean => {
+  const way = relative(folder, path);
+  return way !== ".." && !way.startsWith(`..${sep}`) && !isAbsolute(way);
+};
+
+/** Opens a file that is safe to send, from one of the folders the person chose. The caller closes it. */
+export async function openLocalFile(given: string, folders: readonly string[]): Promise<LocalFile> {
   const path = toPath(given);
+  if (folders.length === 0) throw new Refusal(`BenchLedger may not take files from this computer, because nobody has chosen a folder for it. The person can do that where this connection is set up. Or ${BY_HAND}`);
+  const outside = `${path} is not in a folder that BenchLedger may take files from. It may take them from ${folders.join(" and ")}. The person can put a copy there. Or ${BY_HAND}`;
+  // A chosen folder may be a link itself, or be on a disk that is not there now.
+  const chosen = (await Promise.all(folders.map((folder) => realpath(folder).catch(() => null)))).filter((folder) => folder !== null);
+  // Before anything is looked up, so that the answer does not tell what there is elsewhere.
+  if (![...folders, ...chosen].some((folder) => isIn(folder, path))) throw new Refusal(outside);
   let real: string;
   let isFile: boolean;
   let info: Stats;
   try {
     real = await realpath(path);
+    if (!chosen.some((folder) => isIn(folder, real))) throw new Refusal(outside);
     info = await stat(real);
     if (info.isDirectory()) throw new Refusal(`${path} is a folder. Send one file at a time, or zip it first.`);
     isFile = info.isFile();
@@ -152,7 +186,7 @@ export async function openLocalFile(given: string): Promise<LocalFile> {
     const { size, dev, ino } = await handle.stat();
     if (dev !== info.dev || ino !== info.ino) throw new Refusal(`${path} was replaced while it was being opened. Try again.`);
     if (size === 0) throw new Refusal(`${path} is empty.`);
-    const { buffer, bytesRead } = await handle.read(Buffer.alloc(8192), 0, 8192, 0);
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(Math.min(size, LOOKED_THROUGH)), 0, Math.min(size, LOOKED_THROUGH), 0);
     if (PRIVATE_KEY.test(buffer.toString("latin1", 0, bytesRead))) throw new Refusal(`${basename(path)} holds a private key, ${NOT_UPLOADED}`);
     return { handle, name: basename(path), size };
   } catch (error) {
@@ -169,7 +203,7 @@ function toPath(given: string): string {
       throw new Refusal(`${given} does not name a file on this computer.`);
     }
   }
-  return /^~[\\/]/u.test(given) ? join(homedir(), given.slice(2)) : resolve(given);
+  return HOME.test(given) ? join(homedir(), given.slice(2)) : resolve(given);
 }
 
 function unreadable(path: string, error: unknown): string {
@@ -295,7 +329,7 @@ export async function runBridge({ target, input, output, retryDelays = RETRY_DEL
       if (isAnswer) answered = true;
       if (isAnswer && request.method === "initialize") agreedVersion = versionIn(message) ?? agreedVersion;
       const complete = isAnswer && id === null ? { ...objectOf(message), id: request.id } : message;
-      say(isAnswer && request.method === "tools/list" ? withPath(complete) : complete);
+      say(isAnswer && request.method === "tools/list" && target.folders.length > 0 ? withPath(complete, target.folders) : complete);
     }
     if (!answered && !signal.aborted) throw new Refusal("The connection to BenchLedger was cut off before it answered. Read the record again before you retry.");
   }
@@ -313,7 +347,7 @@ export async function runBridge({ target, input, output, retryDelays = RETRY_DEL
     const { path, ...rest } = args;
     if (typeof path !== "string" || path.trim() === "") throw new Refusal("Give `path` as the full path of one file.");
     if (rest.text !== undefined || rest.base64 !== undefined) throw new Refusal("Give either `path` or the content in `text` or `base64`, not both.");
-    const file = await openLocalFile(path.trim());
+    const file = await openLocalFile(path.trim(), target.folders);
     try {
       const ticket = await ask(request, "add_file", { ...rest, name: rest.name ?? file.name }, signal);
       const result = objectOf(ticket.result);
@@ -425,7 +459,7 @@ const versionIn = (message: unknown): string | undefined => {
 };
 
 /** Offers `path` on add_file. */
-function withPath(message: unknown): unknown {
+function withPath(message: unknown, folders: readonly string[]): unknown {
   const answer = objectOf(message);
   const result = objectOf(answer.result);
   if (!Array.isArray(result.tools)) return message;
@@ -434,7 +468,7 @@ function withPath(message: unknown): unknown {
     if (name !== "add_file") return tool;
     const schema = objectOf(inputSchema);
     const required = Array.isArray(schema.required) ? schema.required.filter((field) => field !== "name") : [];
-    return { ...objectOf(tool), inputSchema: { ...schema, properties: { path: PATH_PROPERTY, ...objectOf(schema.properties) }, required } };
+    return { ...objectOf(tool), inputSchema: { ...schema, properties: { path: pathProperty(folders), ...objectOf(schema.properties) }, required } };
   });
   return { ...answer, result: { ...result, tools } };
 }

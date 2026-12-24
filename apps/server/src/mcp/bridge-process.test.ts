@@ -35,9 +35,10 @@ afterEach(async () => {
 
 const settings = (token = server.secret()): Record<string, string> => ({ BENCHLEDGER_URL: server.origin, BENCHLEDGER_TOKEN: token, PATH: process.env.PATH ?? "" });
 
-async function connect(options: ClientOptions = {}, env = settings()): Promise<Client> {
+async function connect(options: ClientOptions = {}, args = ["--folders", folder]): Promise<Client> {
+  const env = settings();
   const client = new Client({ name: "test", version: "1" }, options);
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [script], env }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [script, ...args], env }));
   cleanups.push(() => client.close());
   return client;
 }
@@ -101,6 +102,21 @@ it("refuses files that are too large, secret or missing, and nothing leaves the 
   expect(await send("huge.bin")).toContain("The most this BenchLedger takes is 5 MB");
   expect(await send("nothing.stl")).toContain("There is no file at");
   expect(server.bench.store.list("files", {})).toEqual([]);
+});
+
+it("takes files only from the folders it was given, and from none when it was given none", async () => {
+  mkdirSync(join(folder, "lamps"));
+  writeFileSync(join(folder, "lamps", "lid.stl"), "solid lid");
+  writeFileSync(join(folder, "taxes.txt"), "private");
+  const send = async (client: Client, path: string) => textOf(await client.callTool({ name: "add_file", arguments: { path } }));
+  const some = await connect({}, ["--folders", join(folder, "lamps")]);
+  expect(await send(some, join(folder, "taxes.txt"))).toContain("may take files from");
+  expect(await send(some, join(folder, "lamps", "lid.stl"))).toContain("Stored lid.stl as F-1.");
+
+  const none = await connect({}, ["--folders", "${user_config.folders}"]);
+  expect((await none.listTools()).tools.find((tool) => tool.name === "add_file")!.inputSchema.properties).not.toHaveProperty("path");
+  expect(await send(none, join(folder, "lamps", "lid.stl"))).toContain("nobody has chosen a folder");
+  expect(server.bench.store.list("files", {})).toHaveLength(1);
 });
 
 it("carries on after the server was away", async () => {

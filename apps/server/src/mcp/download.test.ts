@@ -31,14 +31,15 @@ describe("the extension for Claude Desktop", () => {
     expect(strFromU8(files["server/bridge.mjs"]!)).toBe(bridgeScript());
     expect(manifest).toMatchObject({
       manifest_version: "0.3", name: "benchledger", version: "1.2.3", author: { name: expect.any(String) }, description: expect.any(String),
-      server: { type: "node", entry_point: "server/bridge.mjs", mcp_config: { command: "node", args: ["${__dirname}/server/bridge.mjs"], env: { BENCHLEDGER_URL: "${user_config.url}", BENCHLEDGER_TOKEN: "${user_config.token}" } } }
+      server: { type: "node", entry_point: "server/bridge.mjs", mcp_config: { command: "node", args: ["${__dirname}/server/bridge.mjs", "--folders", "${user_config.folders}"], env: { BENCHLEDGER_URL: "${user_config.url}", BENCHLEDGER_TOKEN: "${user_config.token}" } } }
     });
   });
 
-  it("asks for the address and the key, and keeps the key secret", () => {
+  it("asks for the address, the key and the folders, keeps the key secret and chooses no folder by itself", () => {
     expect(manifest.user_config).toMatchObject({
       url: { type: "string", required: true, default: "http://127.0.0.1:8793" },
-      token: { type: "string", title: "Key", required: true, sensitive: true }
+      token: { type: "string", title: "Key", required: true, sensitive: true },
+      folders: { type: "directory", multiple: true, required: false, default: [] }
     });
     expect(JSON.stringify(manifest.user_config)).not.toContain("bl_");
   });

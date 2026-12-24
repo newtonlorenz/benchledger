@@ -28,6 +28,8 @@ explains why.
   ChatGPT can connect by signing in when the workshop has a public https address.
 - **18 tools for assistants** in place of 94. They match what people want done, accept names, take whole
   lists, and answer with a short briefing.
+- **Files from folders you choose.** Claude on your computer can attach a model or a slice by itself, from
+  the folders you picked when you installed the extension and from nowhere else.
 - **Questions for you.** An assistant can ask for a measurement, a photo or a decision, and carries on when
   you have answered.
 - **A backup you can put back.** Settings downloads everything as one zip that any computer can open, and

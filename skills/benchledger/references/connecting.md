@@ -14,7 +14,7 @@ claude mcp add --transport http --scope user benchledger BENCHLEDGER_ADDRESS/mcp
 
 ## Claude Desktop
 
-Download `BENCHLEDGER_ADDRESS/connect/benchledger.mcpb` and open it. Claude Desktop asks for the key and keeps it safe.
+Download `BENCHLEDGER_ADDRESS/connect/benchledger.mcpb` and open it. Claude Desktop asks for the key and keeps it safe, and for the folders it may attach files from. The person chooses those, or none.
 
 ## Apps that start a local command
 
@@ -23,12 +23,12 @@ Download `BENCHLEDGER_ADDRESS/connect/bridge.mjs`. It is one file and needs only
 ```json
 {
   "command": "node",
-  "args": ["/path/to/bridge.mjs"],
+  "args": ["/path/to/bridge.mjs", "--folders", "/path/to/the/projects"],
   "env": { "BENCHLEDGER_URL": "BENCHLEDGER_ADDRESS", "BENCHLEDGER_TOKEN": "<key>" }
 }
 ```
 
-With the bridge, `add_file` also takes the `path` of a file on this computer, of any size the server accepts. It refuses folders, anything in a hidden folder or where programs keep their own data, and files that look like keys, logins or databases. The person can add such a file by hand: open the project, then **Files**, then **Add files**.
+With the bridge, `add_file` also takes the `path` of a file on this computer, of any size the server accepts. Only files in the folders named after `--folders` are taken, and without any the tool does not offer `path`. Which folders those are is for the person to say: do not add one that they did not name. Even there, the bridge refuses anything hidden, where programs keep their own data, and files that look like keys, logins or databases. The person can add any other file by hand: open the project, then **Files**, then **Add files**.
 
 ## Claude and ChatGPT on the web
 

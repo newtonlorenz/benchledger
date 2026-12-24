@@ -17,8 +17,20 @@ afterEach(() => rmSync(folder, { recursive: true }));
 
 describe("settings", () => {
   it("come from the environment or from the command line, which wins", () => {
-    expect(readTarget([], { BENCHLEDGER_URL: "http://bench.example:8793/", BENCHLEDGER_TOKEN: " bl_a " })).toEqual({ origin: "http://bench.example:8793", token: "bl_a" });
-    expect(readTarget(["--url", "https://a.example/mcp", "--token=bl_b"], { BENCHLEDGER_URL: "http://b.example", BENCHLEDGER_TOKEN: "bl_a" })).toEqual({ origin: "https://a.example", token: "bl_b" });
+    expect(readTarget([], { BENCHLEDGER_URL: "http://bench.example:8793/", BENCHLEDGER_TOKEN: " bl_a " })).toEqual({ origin: "http://bench.example:8793", token: "bl_a", folders: [] });
+    expect(readTarget(["--url", "https://a.example/mcp", "--token=bl_b"], { BENCHLEDGER_URL: "http://b.example", BENCHLEDGER_TOKEN: "bl_a" })).toEqual({ origin: "https://a.example", token: "bl_b", folders: [] });
+  });
+
+  it("name the folders it may take files from, and only full paths count", () => {
+    const env = { BENCHLEDGER_URL: "http://bench.example", BENCHLEDGER_TOKEN: "bl_a" };
+    const folders = (...args: string[]) => readTarget(args, env).folders;
+    expect(folders("--folders", folder, join(folder, "b"), "--token", "bl_b")).toEqual([folder, join(folder, "b")]);
+    expect(folders(`--folders=${folder}`, "--url=http://a.example")).toEqual([folder]);
+    expect(folders("--folders", "~/Lamps")).toEqual([join(homedir(), "Lamps")]);
+    // What an app may pass on when nobody chose anything.
+    for (const nothing of [[], [""], [" "], ["${user_config.folders}"]]) expect(folders("--folders", ...nothing), JSON.stringify(nothing)).toEqual([]);
+    // Next to the program, or wherever the app was started, is not something anybody chose.
+    for (const unclear of [".", "Lamps", "../x"]) expect(() => folders("--folders", unclear), unclear).toThrow("full path");
   });
 
   it.each([
@@ -85,7 +97,7 @@ describe("files that must stay where they are", () => {
 
   it("says how the person can add the file", () => {
     for (const path of ["/home/maker/.ssh/config", "/home/maker/.cache/lid.png", "/home/maker/.npmrc", `${MAC_HOME}/Library/Safari/x.txt`, "/home/maker/server.key"]) {
-      expect(refusalFor(path), path).toMatch(/not uploaded\. If it belongs in the project, the person can open that project in BenchLedger and choose Add files\.$/u);
+      expect(refusalFor(path), path).toMatch(/not uploaded\. If it should be there all the same, the person can open the project in BenchLedger and choose Add files\.$/u);
     }
   });
 });
@@ -96,7 +108,7 @@ describe("opening a file", () => {
     return join(folder, name);
   };
   const opened = async (path: string) => {
-    const { handle, ...file } = await openLocalFile(path);
+    const { handle, ...file } = await openLocalFile(path, [folder]);
     await handle.close();
     return file;
   };
@@ -108,35 +120,100 @@ describe("opening a file", () => {
   });
 
   it("explains folders, missing files and empty files", async () => {
-    await expect(openLocalFile(folder)).rejects.toThrow("is a folder");
-    await expect(openLocalFile(join(folder, "none.stl"))).rejects.toThrow("There is no file at");
-    await expect(openLocalFile("~/benchledger-no-such-file.stl")).rejects.toThrow(join(homedir(), "benchledger-no-such-file.stl"));
-    await expect(openLocalFile("file://elsewhere.example/lid.stl")).rejects.toThrow(/does not name a file|no file at/u);
-    await expect(openLocalFile(write("empty.stl", ""))).rejects.toThrow("is empty");
+    await expect(openLocalFile(folder, [folder])).rejects.toThrow("is a folder");
+    await expect(openLocalFile(join(folder, "none.stl"), [folder])).rejects.toThrow("There is no file at");
+    await expect(openLocalFile("~/benchledger-no-such-file.stl", [homedir()])).rejects.toThrow(`There is no file at ${join(homedir(), "benchledger-no-such-file.stl")}`);
+    await expect(openLocalFile("file://elsewhere.example/lid.stl", [folder])).rejects.toThrow(/does not name a file|may take files from/u);
+    await expect(openLocalFile(write("empty.stl", ""), [folder])).rejects.toThrow("is empty");
   });
 
   it.skipIf(process.getuid?.() === 0)("explains a file it may not read", async () => {
     const path = join(folder, "locked.stl");
     writeFileSync(path, "x", { mode: 0o000 });
-    await expect(openLocalFile(path)).rejects.toThrow("may not read");
+    await expect(openLocalFile(path, [folder])).rejects.toThrow("may not read");
   });
 
   it("follows a link to where it really leads before it decides", async () => {
     mkdirSync(join(folder, ".ssh"));
     writeFileSync(join(folder, ".ssh", "config"), "Host");
     symlinkSync(join(folder, ".ssh", "config"), join(folder, "lid.stl"));
-    await expect(openLocalFile(join(folder, "lid.stl"))).rejects.toThrow("holds keys or passwords");
+    await expect(openLocalFile(join(folder, "lid.stl"), [folder])).rejects.toThrow("holds keys or passwords");
     // And the other way round: a hidden folder on the way there is enough.
     mkdirSync(join(folder, "lamp"));
     writeFileSync(join(folder, "lamp", "lid.stl"), "solid lid");
     symlinkSync(join(folder, "lamp"), join(folder, ".lamp"));
-    await expect(openLocalFile(join(folder, ".lamp", "lid.stl"))).rejects.toThrow("in a hidden folder");
+    await expect(openLocalFile(join(folder, ".lamp", "lid.stl"), [folder])).rejects.toThrow("in a hidden folder");
   });
 
   it("recognises a private key by what is in it", async () => {
     // Put together here so that the test itself does not look like a key.
     const marker = ["-----BEGIN OPENSSH", "PRIVATE KEY-----"].join(" ");
-    await expect(openLocalFile(write("notes.txt", `my key\n${marker}\nabc`))).rejects.toThrow("holds a private key");
+    await expect(openLocalFile(write("notes.txt", `my key\n${marker}\nabc`), [folder])).rejects.toThrow("holds a private key");
+  });
+});
+
+describe("the folders somebody chose", () => {
+  let chosen: string;
+  let other: string;
+  beforeEach(() => {
+    chosen = join(folder, "lamps");
+    other = join(folder, "lamps-private");
+    for (const place of [chosen, other]) {
+      mkdirSync(place);
+      writeFileSync(join(place, "lid.stl"), "solid lid");
+    }
+  });
+  const opens = async (path: string, folders = [chosen]): Promise<string> => {
+    const { handle, name } = await openLocalFile(path, folders);
+    await handle.close();
+    return name;
+  };
+  const NOT_THERE = "is not in a folder that BenchLedger may take files from";
+
+  it("are the only ones it takes files from, with everything in them", async () => {
+    mkdirSync(join(chosen, "v2"));
+    writeFileSync(join(chosen, "v2", "base.stl"), "solid base");
+    expect(await opens(join(chosen, "lid.stl"))).toBe("lid.stl");
+    expect(await opens(join(chosen, "v2", "..", "lid.stl"))).toBe("lid.stl");
+    expect(await opens(join(other, "lid.stl"), [chosen, other])).toBe("lid.stl");
+    expect(await opens(join(chosen, "v2", "base.stl"))).toBe("base.stl");
+    for (const path of [join(other, "lid.stl"), `${chosen}/../lamps-private/lid.stl`, pathToFileURL(join(other, "lid.stl")).href, folder, homedir()]) {
+      await expect(opens(path), path).rejects.toThrow(NOT_THERE);
+    }
+  });
+
+  it("say where a file may lie, and not whether there is one elsewhere", async () => {
+    const said = (path: string) => opens(path).catch((error: Error) => error.message.replace(path, "It"));
+    expect(await said(join(other, "lid.stl"))).toBe(await said(join(other, "none.stl")));
+    expect(await said(join(other, "lid.stl"))).toContain(chosen);
+    expect(await said(join(other, "lid.stl"))).toMatch(/choose Add files\.$/u);
+  });
+
+  it("cannot be left through a link, and may be links themselves", async () => {
+    symlinkSync(join(other, "lid.stl"), join(chosen, "base.stl"));
+    symlinkSync(other, join(chosen, "more"));
+    await expect(opens(join(chosen, "base.stl"))).rejects.toThrow(NOT_THERE);
+    await expect(opens(join(chosen, "more", "lid.stl"))).rejects.toThrow(NOT_THERE);
+    const link = join(folder, "shortcut");
+    symlinkSync(chosen, link);
+    // By either name, whichever one was chosen.
+    expect(await opens(join(link, "lid.stl"), [link])).toBe("lid.stl");
+    expect(await opens(join(chosen, "lid.stl"), [link])).toBe("lid.stl");
+    await expect(opens(join(link, "lid.stl"), [chosen])).rejects.toThrow(NOT_THERE);
+  });
+
+  it("still keep back what looks like a key, a login or a hidden file", async () => {
+    mkdirSync(join(chosen, ".git"));
+    for (const name of [".env", "server.pem", join(".git", "config")]) {
+      writeFileSync(join(chosen, name), "x");
+      await expect(opens(join(chosen, name)), name).rejects.toThrow("not uploaded");
+    }
+  });
+
+  it("open nothing when there are none, or when the one that was chosen is gone", async () => {
+    await expect(opens(join(chosen, "lid.stl"), [])).rejects.toThrow("nobody has chosen a folder");
+    await expect(opens(join(folder, "gone", "lid.stl"), [join(folder, "gone")])).rejects.toThrow("There is no file at");
+    await expect(opens(join(chosen, "lid.stl"), [join(folder, "gone")])).rejects.toThrow(NOT_THERE);
   });
 });
 
@@ -166,12 +243,12 @@ describe("passing messages", () => {
   };
 
   /** Sends lines, closes the input and returns every message that came out. */
-  async function talk(origin: string, lines: (string | object)[], retryDelays: number[] = [1, 1]): Promise<Record<string, unknown>[]> {
+  async function talk(origin: string, lines: (string | object)[], retryDelays: number[] = [1, 1], folders: string[] = [folder]): Promise<Record<string, unknown>[]> {
     const input = new PassThrough();
     const output = new PassThrough();
     let text = "";
     output.on("data", (chunk) => { text += String(chunk); });
-    const done = runBridge({ target: { origin, token: "bl_test" }, input, output, retryDelays });
+    const done = runBridge({ target: { origin, token: "bl_test", folders }, input, output, retryDelays });
     for (const line of lines) input.write(`${typeof line === "string" ? line : JSON.stringify(line)}\n`);
     input.end();
     await done;
@@ -198,7 +275,7 @@ describe("passing messages", () => {
     });
     const input = new PassThrough();
     const output = new PassThrough();
-    const done = runBridge({ target: { origin, token: "t" }, input, output });
+    const done = runBridge({ target: { origin, token: "t", folders: [] }, input, output });
     input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} })}\n`);
     await new Promise((next) => output.once("data", next));
     input.end(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" })}\n`);
@@ -295,7 +372,7 @@ describe("passing messages", () => {
     });
     const input = new PassThrough();
     const output = new PassThrough();
-    const done = runBridge({ target: { origin, token: "t" }, input, output });
+    const done = runBridge({ target: { origin, token: "t", folders: [] }, input, output });
     input.write(`${JSON.stringify(call("find_stock", {}, 7))}\n`);
     await started;
     input.end(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: 7 } })}\n`);
@@ -304,11 +381,15 @@ describe("passing messages", () => {
     expect(output.read()).toBeNull();
   });
 
-  it("offers `path` on add_file only", async () => {
+  it("offers `path` on add_file only, and only when there is a folder to take files from", async () => {
     const tool = (name: string) => ({ name, inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } });
     const origin = await serve((_request, response) => json(response, { jsonrpc: "2.0", id: 1, result: { tools: [tool("add_file"), tool("remove")], ttlMs: 5 } }));
     const [answer] = await talk(origin, [{ jsonrpc: "2.0", id: 1, method: "tools/list" }]);
     expect(answer).toMatchObject({ result: { ttlMs: 5, tools: [{ name: "add_file", inputSchema: { properties: { path: { type: "string" } }, required: [] } }, tool("remove")] } });
+    expect(JSON.stringify(answer)).toContain(folder);
+    const [without] = await talk(origin, [{ jsonrpc: "2.0", id: 1, method: "tools/list" }], [1], []);
+    expect(without).toMatchObject({ result: { tools: [tool("add_file"), tool("remove")] } });
+    expect(JSON.stringify(without)).not.toContain("path");
   });
 
   it("sends the file only to the server it was given, whatever address comes back", async () => {
