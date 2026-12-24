@@ -1,7 +1,7 @@
 /** What the workshop owns: counting, using, moving, and the machines. */
 import { BenchError } from "../contract/index.js";
 import type { LoadedSlot, MachineInfo, OpParsed, Specs } from "../contract/index.js";
-import { isOnlyWanted } from "../rules/readiness.js";
+import { isOnlyWanted, requiredFirst } from "../rules/readiness.js";
 import { maybeSame, sameThing } from "../rules/match.js";
 import { changeStock } from "../rules/stock.js";
 import { convert, normalUnit, say, tidy } from "../rules/units.js";
@@ -93,7 +93,7 @@ export function release(tx: Tx, projectId: string | null, item: ItemRow, used: n
   if (!projectId) return;
   let left = used;
   // A stand-in frees the part it stood in for.
-  const holding = tx.list("needs", { where: `"projectId" = ? AND "setAside" > 0`, params: [projectId] });
+  const holding = requiredFirst(tx.list("needs", { where: `"projectId" = ? AND "setAside" > 0`, params: [projectId] }));
   for (const need of [...holding.filter((line) => line.itemId === item.id), ...holding.filter((line) => line.itemId !== item.id && line.alternativeIds.includes(item.id))]) {
     const held = convert(need.setAside, need.unit, item.unit);
     if (held === null || left <= 0) continue;

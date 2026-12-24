@@ -42,6 +42,22 @@ describe("the shopping list", () => {
     }
   });
 
+  it("buys nothing for an optional extra, and nothing because of one", async () => {
+    let seed = 11;
+    const upTo = (most: number): number => (seed = (seed * 48_271) % 2_147_483_647) % (most + 1);
+    for (let round = 0; round < 40; round += 1) {
+      const { ai } = await workshop();
+      const [stock, coming] = [upTo(8), upTo(6)];
+      await ai("save_stock", { items: [{ name: "Insert", count: stock }] });
+      const projects = Array.from({ length: 1 + upTo(2) }, () => Array.from({ length: 1 + upTo(2) }, () => ({ quantity: 1 + upTo(5), optional: upTo(1) === 1 })));
+      for (const [at, parts] of projects.entries()) await ai("save_project", { name: `Project ${at}`, stage: "source", parts: parts.map((part, n) => ({ name: `Part ${n}`, item: "I-1", ...part })) });
+      if (coming) await ai("save_order", { supplier: "Shop", lines: [{ item: "I-1", need: null, quantity: coming }] });
+      const needed = projects.flat().filter((part) => !part.optional).reduce((sum, part) => sum + part.quantity, 0);
+      const asked = (await ai("get_shopping", {})).toBuy.filter((line) => line.reason === "project").reduce((sum, line) => sum + line.quantity!, 0);
+      expect([asked, { stock, coming, projects }]).toEqual([Math.max(0, needed - stock - coming), { stock, coming, projects }]);
+    }
+  });
+
   it("shows what has to be decided first, with every offer", async () => {
     const { ai } = await workshop();
     await ai("save_project", { name: "Lamp", stage: "source", parts: [{ name: "Socket", undecided: "E14 or E27?", offers: [{ supplier: "Light shop", price: 4 }, { supplier: "DIY store", price: 5 }] }, { name: "Paint", undecided: "Which red?", optional: true }] });

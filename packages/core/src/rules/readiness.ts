@@ -42,19 +42,22 @@ const claim = (claims: Map<string, number>, itemId: string, amount: number): voi
   if (amount > 0) claims.set(itemId, tidy((claims.get(itemId) ?? 0) + amount));
 };
 
-/** Judges a whole list in order. A finished project has found all it needed. */
+/** The build does not wait for an optional extra, so that only gets what the other parts leave. */
+export const requiredFirst = <T extends { optional: boolean }>(parts: readonly T[]): T[] => [...parts.filter((part) => !part.optional), ...parts.filter((part) => part.optional)];
+
+/** Judges a whole list, what is needed first and then in order. A finished project has found all it needed. */
 export function judgeNeeds(needs: readonly NeedRow[], shelf: Shelf, finished = false): Map<string, Readiness> {
   return withDeliveries(needs, onShelves(needs, shelf, finished), shelf);
 }
 
 /** What the shelves alone can give. */
 export function onShelves(needs: readonly NeedRow[], shelf: Shelf, finished = false, claims: Claims = newClaims()): Map<string, Readiness> {
-  return new Map(needs.map((need) => [need.id, finished && !need.undecided ? { state: "have", because: "The project is finished", short: 0, itemId: need.itemId } : judge(need, shelf, claims)]));
+  return new Map(requiredFirst(needs).map((need) => [need.id, finished && !need.undecided ? { state: "have", because: "The project is finished", short: 0, itemId: need.itemId } : judge(need, shelf, claims)]));
 }
 
 /** Then what is on its way: first to the line it was ordered for, and what is left over to the others. */
 export function withDeliveries(needs: readonly NeedRow[], found: ReadonlyMap<string, Readiness>, shelf: Shelf, taken = new Map<string, number>()): Map<string, Readiness> {
-  return new Map(needs.map((need) => {
+  return new Map(requiredFirst(needs).map((need) => {
     const verdict = found.get(need.id)!;
     return [need.id, verdict.state === "buy" ? deliver(need, verdict, shelf, taken) : verdict];
   }));

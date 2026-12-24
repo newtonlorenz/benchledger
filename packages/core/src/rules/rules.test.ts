@@ -193,6 +193,13 @@ describe("readiness", () => {
     expect([judged.get("L-1")!.state, judged.get("L-2")!.state]).toEqual(["have", "decide"]);
   });
 
+  it("gives what there is to the parts that are needed before the optional ones", () => {
+    const parts = [need({ optional: true }), need({ id: "L-2" })];
+    expect(judge(parts, [item({ quantity: 4 })])).toMatchObject([{ state: "buy", short: 4, because: "0 pcs free, the rest is needed for another part" }, { state: "have" }]);
+    expect(judge(parts, [item({ quantity: 0 })], { incoming: () => 4 })).toMatchObject([{ state: "buy", short: 4 }, { state: "ordered" }]);
+    expect(judge(parts, [item({ quantity: 0 })], { usedHere: () => 4 })).toMatchObject([{ state: "buy" }, { state: "have", because: "Already used" }]);
+  });
+
   it("asks for as many of a tool as the list says, and lends them to everybody", () => {
     const clamps = need({ name: "Clamp", reusable: true, quantity: 4 });
     expect(judge([clamps], [item({ quantity: 1 })])[0]).toMatchObject({ state: "buy", short: 3, because: "Only 1 pc in the workshop" });

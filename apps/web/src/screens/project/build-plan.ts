@@ -34,17 +34,22 @@ export function toGather(project: ProjectDetail, since = ""): Need[] {
   const used = usedSince(project, since);
   // Filament that went into the print is in the shade by now, whatever it weighed. Nobody has to fetch it to put the shade on.
   const printed = new Set(madeOf(project, "").filter((run) => run.process !== "assemble" && run.stockTaken).flatMap((run) => run.materials.flatMap((use) => use.itemId ?? [])));
-  return project.needs.flatMap((need) => {
+  // What was used went into the parts that are needed before the optional ones.
+  const inTurn = [...project.needs].sort((a, b) => Number(a.optional) - Number(b.optional));
+  const rest = new Map(inTurn.map((need) => [need.id, restOf(need)]));
+  return project.needs.flatMap((need) => rest.get(need.id)!);
+
+  function restOf(need: Need): Need[] {
     const item = itemFor(need);
     if (!item || need.reusable) return [need];
-    if ((byWeight(need) && printed.has(item.id)) || (!since && need.because === ALREADY_USED)) return [];
     const wanted = convert(need.quantity, need.unit, item.unit);
     const had = Math.min(wanted ?? 0, used.get(item.id) ?? 0);
+    if (had > 0) used.set(item.id, tidy(used.get(item.id)! - had));
+    if ((byWeight(need) && printed.has(item.id)) || (!since && need.because === ALREADY_USED)) return [];
     if (had <= 0) return [need];
-    used.set(item.id, used.get(item.id)! - had);
     const left = convert(tidy(wanted! - had), item.unit, need.unit)!;
     return left > 0 ? [{ ...need, quantity: left }] : [];
-  });
+  }
 }
 
 /** Where somebody stopped, as this device remembers it. */

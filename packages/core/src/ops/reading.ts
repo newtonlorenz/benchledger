@@ -234,7 +234,8 @@ function priceOf(views: Views, item: ItemRow | undefined, unit: string): Pick<To
 
 /**
  * What each project is short of when they all have to share. On its own page a
- * project may count on every free screw. On one list, two projects cannot both.
+ * project may count on every free screw. On one list, two projects cannot both,
+ * and an optional extra of one never takes what another cannot do without.
  */
 function shortAcross(views: Views, projects: readonly ProjectRow[]): { project: ProjectRow; need: Need; because: string | null }[] {
   const claimed = new Map<string, Map<string, number>>();
@@ -247,19 +248,19 @@ function shortAcross(views: Views, projects: readonly ProjectRow[]): { project: 
       return [...held.values()].reduce((sum, amount) => sum + amount, 0);
     }
   };
-  const lists = projects.map((project) => {
-    const rows = views.needRows(project.id);
-    const claims = newClaims();
-    const found = onShelves(rows, shelf, false, claims);
+  const lists = projects.map((project) => ({ project, rows: views.needRows(project.id), claims: newClaims() }));
+  const inTurn = [false, true].flatMap((optional) => lists.map((list) => ({ ...list, rows: list.rows.filter((row) => row.optional === optional) })));
+  const found = new Map<string, Readiness>();
+  for (const { project, rows, claims } of inTurn) {
+    for (const [id, verdict] of onShelves(rows, shelf, false, claims)) found.set(id, verdict);
     for (const [itemId, amount] of claims.shelf) claimed.set(itemId, new Map(claimed.get(itemId)).set(project.id, amount));
-    return { project, rows, found };
-  });
-  const all = new Map(lists.flatMap(({ found }) => [...found]));
+  }
   const taken = new Map<string, number>();
+  const spare = { ...shelf, incoming: (itemId: string) => views.spare(itemId, found) };
+  const together = new Map(inTurn.flatMap(({ rows }) => [...withDeliveries(rows, found, spare, taken)]));
   const asked = new Map<string, number>();
-  return lists.flatMap(({ project, rows, found }) => {
+  return lists.flatMap(({ project, rows }) => {
     const alone = new Map(views.needs(project.id, rows).map((need) => [need.id, need.state]));
-    const together = withDeliveries(rows, found, { ...shelf, incoming: (itemId) => views.spare(itemId, all) }, taken);
     return rows.map((row) => ({ project, need: views.need(row, onceForAll(row, together.get(row.id)!, asked)), because: alone.get(row.id) === "buy" ? null : "Enough for this project alone, not for the others too" }));
   });
 }
