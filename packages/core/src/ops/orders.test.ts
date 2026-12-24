@@ -54,6 +54,16 @@ describe("save_order", () => {
     await expect(ai("save_order", { order: "O-1", status: "ordered" })).rejects.toMatchObject({ code: "conflict" });
   });
 
+  it("keeps the price for the unit the thing is kept in, not for the one it was ordered in", async () => {
+    const { ai, me } = await workshop();
+    await ai("save_stock", { items: [{ name: "Black PETG", kind: "material", unit: "g", count: 200 }, { name: "Wood glue", kind: "consumable", unit: "ml", count: 50, unitCost: 0.01, currency: "EUR" }] });
+    await ai("save_order", { supplier: "Shop", lines: [{ item: "Black PETG", quantity: 2, unit: "kg", price: 40 }, { item: "Wood glue", quantity: 1, unit: "bottle", price: 9 }] });
+    await me("save_order", { order: "O-1", status: "arrived" });
+    expect((await ai("get_item", { item: "Black PETG" })).item).toMatchObject({ quantity: 2200, unit: "g", unitCost: 0.02, currency: "EUR", supplier: "Shop" });
+    // Nobody knows how much is in a bottle, so what is known stays.
+    expect((await ai("get_item", { item: "Wood glue" })).item).toMatchObject({ quantity: 50, unit: "ml", unitCost: 0.01, currency: "EUR" });
+  });
+
   it("does not claim a count when only an assistant said it arrived", async () => {
     const { ai } = await lamp();
     await ai("save_order", { supplier: "Shop", lines: [{ name: "Ferrite bead", quantity: 10 }] });

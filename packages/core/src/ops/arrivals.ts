@@ -131,7 +131,9 @@ function shelve(tx: Tx, order: OrderRow, line: OrderLine, location: string | und
   const guess = guessItem(tx, line.name);
   const need = tx.get("needs", line.needId);
   const known = tx.get("items", line.itemId) ?? (need && isThatPart(tx, line.name, need) ? tx.get("items", need.itemId) : undefined) ?? (guess?.sure ? guess.item : undefined);
-  const unitCost = line.price !== null && line.quantity > 0 ? tidy(line.price / line.quantity) : null;
+  // A price is for one of the unit the thing is kept in: a kilo for 20 euros is 0.02 for each gram.
+  const inUnits = convert(line.quantity, line.unit, known?.unit ?? line.unit);
+  const unitCost = line.price !== null && inUnits ? tidy(line.price / inUnits) : null;
   if (known) {
     if (known.archivedAt !== null) notes.push(`${known.name} (${known.id}) was archived. It is back in stock.`);
     return tx.update("items", known.id, {
