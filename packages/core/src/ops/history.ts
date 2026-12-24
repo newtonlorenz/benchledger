@@ -8,6 +8,7 @@ import type { ActivityRow, Tx } from "../store/store.js";
 import { asCode, tableOf } from "../store/tables.js";
 import type { RunRow, TableName } from "../store/tables.js";
 import type { Handler, OpContext } from "./context.js";
+import { swapPhoto } from "./files.js";
 import { resolve } from "./resolve.js";
 import { activityView } from "../store/store.js";
 import { Views, readSettings } from "./views.js";
@@ -146,6 +147,7 @@ function removeFile(tx: Tx, id: string): { projectId: string | null; words: stri
   const instead = file.replacedBy ?? previous?.id ?? null;
   for (const project of tx.list("projects", { where: `"coverId" = ?`, params: [id] })) tx.update("projects", project.id, { coverId: instead }, { follows: true });
   for (const step of tx.list("steps", { where: `"fileId" = ?`, params: [id] })) tx.update("steps", step.id, { fileId: instead }, { follows: true });
+  if (instead) swapPhoto(tx, file, instead);
   tx.remove("files", id);
   return { projectId: file.projectId, words: `Removed the file ${file.name}` };
 }

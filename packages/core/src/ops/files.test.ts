@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Run } from "../contract/index.js";
 import { YOU, workshop } from "../testing/bench.js";
 
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+/** Another picture each time, as far as anybody can tell. */
+const picture = (text: string): Uint8Array => Buffer.concat([PNG, bytes(text)]);
 
 describe("files", () => {
   it("keeps editions, points everything at the newest, and brings the old one back when it is removed", async () => {
@@ -60,6 +63,43 @@ describe("files", () => {
     expect(detail.runs[0]).toMatchObject({ photoIds: [onRun.id], thumbId: onRun.id });
     await ai("remove", { id: onRun.id });
     expect(await ai("get_project", { project: "Lamp" })).toMatchObject({ coverId: null, runs: [{ photoIds: [] }] });
+  });
+
+  it("shows a better picture of the same name in the place of the old one, and the old one again when that goes", async () => {
+    const { ai, bench } = await workshop();
+    await ai("save_stock", { items: [{ name: "Drill" }, { name: "Drill, borrowed" }] });
+    await ai("save_run", { title: "Collar" });
+    const add = (name: string, text: string, place: object = { item: "Drill" }) => bench.addFile(picture(text), { name, ...place }, YOU);
+    const photos = async (item = "Drill") => (await ai("get_item", { item })).item.photoIds;
+    const onRun = async () => ((await ai("fetch", { id: "R-1" })).data as Run).photoIds;
+    await add("drill.png", "blurred");
+    await add("label.png", "label");
+    await ai("save_stock", { items: [{ item: "Drill, borrowed", photo: "F-1" }] });
+    await add("drill.png", "sharp");
+    expect(await photos()).toEqual(["F-3", "F-2"]);
+    expect((await ai("find_stock", { queries: ["drill"] })).results[0]!.items.map((item) => item.photoId)).toEqual(["F-3", "F-3"]);
+    await ai("remove", { id: "F-3" });
+    expect([await photos(), await photos("Drill, borrowed")]).toEqual([["F-1", "F-2"], ["F-1"]]);
+    await ai("undo", {});
+    expect([await photos(), await photos("Drill, borrowed")]).toEqual([["F-3", "F-2"], ["F-3"]]);
+    await add("result.png", "dark", { run: "R-1" });
+    await add("result.png", "light", { run: "R-1" });
+    expect(await onRun()).toEqual(["F-5"]);
+    // What another print looked like stays what it was, whatever happens to a file somewhere else.
+    await ai("save_run", { run: "R-1", photos: ["F-5", "F-2"] });
+    await add("label.png", "new label");
+    expect(await onRun()).toEqual(["F-5", "F-2"]);
+    expect(await photos()).toEqual(["F-3", "F-6"]);
+  });
+
+  it("shows a photo again that was taken off and is sent once more", async () => {
+    const { ai, bench } = await workshop();
+    await ai("save_stock", { items: [{ name: "Drill" }] });
+    const add = () => bench.addFile(picture("one"), { name: "drill.png", item: "Drill", another: true }, YOU);
+    await add();
+    await ai("save_stock", { items: [{ item: "Drill", photo: null }] });
+    expect((await add()).id).toBe("F-1");
+    expect((await ai("get_item", { item: "Drill" })).item.photoIds).toEqual(["F-1"]);
   });
 
   it("does not stand in the way of undoing the print or the build it shows", async () => {

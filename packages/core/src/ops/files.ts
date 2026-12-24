@@ -74,6 +74,7 @@ function attach(tx: Tx, stored: StoredBytes, head: Uint8Array, name: string, pla
   let file: FileRow;
   if (previous && previous.sha256 === stored.sha256) {
     file = place.note === undefined ? previous : tx.update("files", previous.id, { note: place.note });
+    if (file.kind === "image") showOn(tx, file, spot);
     tx.say(`Updated ${clean}`, { projectId: spot.projectId, refs: [file.id] });
   } else {
     const { kind, mediaType } = detectFile(clean, head);
@@ -104,9 +105,18 @@ function freeName(name: string, sha256: string, beside: readonly FileRow[]): str
 /** Everything that pointed at the older edition now shows the newer one. */
 function supersede(tx: Tx, previous: FileRow, next: FileRow): void {
   tx.update("files", previous.id, { replacedBy: next.id });
+  if (next.kind === "image") swapPhoto(tx, previous, next.id);
   if (!previous.projectId) return;
   if (tx.get("projects", previous.projectId)?.coverId === previous.id) tx.update("projects", previous.projectId, { coverId: next.id });
   for (const step of tx.list("steps", { where: `"projectId" = ? AND "fileId" = ?`, params: [previous.projectId, previous.id] })) tx.update("steps", step.id, { fileId: next.id });
+}
+
+/** Another edition in the very same place among the photos. What a print looked like is only changed by a photo of that print. */
+export function swapPhoto(tx: Tx, was: FileRow, now: string): void {
+  const swapped = (photoIds: readonly string[]): string[] => [...new Set(photoIds.map((id) => (id === was.id ? now : id)))];
+  for (const item of tx.list("items", { where: `instr("photoIds", ?) > 0`, params: [`"${was.id}"`] })) tx.update("items", item.id, { photoIds: swapped(item.photoIds) }, { follows: true });
+  const run = tx.get("runs", was.runId);
+  if (run?.photoIds.includes(was.id)) tx.update("runs", run.id, { photoIds: swapped(run.photoIds) }, { follows: true });
 }
 
 function showOn(tx: Tx, file: FileRow, spot: Spot): void {
