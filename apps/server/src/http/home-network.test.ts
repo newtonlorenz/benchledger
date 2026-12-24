@@ -15,12 +15,29 @@ afterEach(async () => {
   for (const server of open.splice(0)) await server.close();
 });
 
+type NetServer = ReturnType<typeof createNetServer>;
+const listenAt = (other: NetServer, host: string, port: number): Promise<boolean> => new Promise((resolve) => other.once("error", () => resolve(false)).listen({ host, port }, () => resolve(true)));
+const shut = (other: NetServer): Promise<unknown> => new Promise((resolve) => other.close(resolve));
+
+/** A port that is free on every address of this machine. A connection that a browser has open may use the same one on the network. */
+async function freePort(): Promise<number> {
+  for (;;) {
+    const here = createNetServer();
+    await listenAt(here, "127.0.0.1", 0);
+    const { port } = here.address() as AddressInfo;
+    const others = lanUrls({ host: "0.0.0.0", port }).map((url) => ({ probe: createNetServer(), host: new URL(url).hostname }));
+    const isFree = (await Promise.all(others.map(({ probe, host }) => listenAt(probe, host, port)))).every(Boolean);
+    await Promise.all([here, ...others.map(({ probe }) => probe)].map(shut));
+    if (isFree) return port;
+  }
+}
+
 /** Listening for real, as after a start with nothing said about an address. */
 async function start(...args: Parameters<typeof openTestServer>): Promise<TestServer> {
   const server = await openTestServer(...args);
   open.push(server);
-  await server.app.listen({ host: server.config.host, port: 0 });
-  server.config.port = (server.app.server.address() as AddressInfo).port;
+  server.config.port = await freePort();
+  await server.app.listen({ host: server.config.host, port: server.config.port });
   return server;
 }
 const flip = (server: TestServer, on: boolean, how: Parameters<TestServer["send"]>[2] = {}) => server.send("POST", "/api/network", { ...how, body: { open: on, ...(how.body as object) } });
@@ -262,8 +279,6 @@ describe("switching it off", () => {
 });
 
 describe("when another program has the port", () => {
-  const listenAt = (other: ReturnType<typeof createNetServer>, host: string, port: number): Promise<boolean> => new Promise((resolve) => other.once("error", () => resolve(false)).listen({ host, port }, () => resolve(true)));
-
   it("goes back to this computer and takes the password back, so that the next one counts and not the one from before", async () => {
     const server = await start();
     const other = createNetServer();
@@ -278,7 +293,7 @@ describe("when another program has the port", () => {
       expect(await network(server)).toEqual({ open: false, here: true });
       expect((await fetch(`http://127.0.0.1:${server.config.port}/health`)).status).toBe(200);
     } finally {
-      await new Promise((resolve) => other.close(resolve));
+      await shut(other);
     }
     expect((await flip(server, true, { body: { password: "second try words" } })).statusCode).toBe(200);
     expect([await signIn(server, "first try words"), await signIn(server, "second try words")]).toEqual([401, 200]);
@@ -318,7 +333,7 @@ describe("when another program has the port", () => {
       expect((await server.send("POST", "/api/ops/workshop_overview", { cookie: theirs })).statusCode).toBe(401);
       expect(server.bench.store.getSetting("network")).toEqual({ open: false });
     } finally {
-      await new Promise((resolve) => other.close(resolve));
+      await shut(other);
     }
     await expect.poll(async () => (await fetch(`http://127.0.0.1:${port}/health`).catch(() => null))?.status, { timeout: 5000 }).toBe(200);
     await isShut(server);
@@ -333,7 +348,7 @@ describe("when another program has the port", () => {
     await flip(server, false, { cookie });
     open.splice(open.indexOf(server), 1);
     await server.close();
-    await new Promise((resolve) => other.close(resolve));
+    await shut(other);
     await new Promise((resolve) => setTimeout(resolve, 1300));
     expect(server.app.server.listening).toBe(false);
   });
