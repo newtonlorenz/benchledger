@@ -237,11 +237,16 @@ export class Views {
     return [...this.#intoVersions(last.projectId).values()].some((used) => used.has(row.id)) ? this.projectName(last.projectId) : null;
   }
 
+  /** What came or went since the count, in the unit the item has now. It may have been kept in another one at the time. */
   #changedSinceCount(itemId: string): number {
-    this.#sinceCount ??= new Map(this.store.db.all<{ itemId: string; change: number }>(
-      `SELECT e.itemId AS itemId, SUM(e.delta) AS change FROM stock_events e JOIN items i ON i.id = e.itemId
-       WHERE e.deletedAt IS NULL AND i.countedAt IS NOT NULL AND e.at > i.countedAt GROUP BY e.itemId`
-    ).map(({ itemId: id, change }) => [id, tidy(change)]));
+    if (!this.#sinceCount) {
+      this.#sinceCount = new Map();
+      const sums = this.store.db.all<{ itemId: string; was: string; unit: string; change: number }>(
+        `SELECT e.itemId AS itemId, e.unit AS was, i.unit AS unit, SUM(e.delta) AS change FROM stock_events e JOIN items i ON i.id = e.itemId
+         WHERE e.deletedAt IS NULL AND i.countedAt IS NOT NULL AND e.at > i.countedAt GROUP BY e.itemId, e.unit`
+      );
+      for (const { itemId: id, was, unit, change } of sums) this.#sinceCount.set(id, tidy((this.#sinceCount.get(id) ?? 0) + (convert(change, was, unit) ?? 0)));
+    }
     return this.#sinceCount.get(itemId) ?? 0;
   }
 

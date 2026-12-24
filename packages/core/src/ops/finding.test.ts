@@ -98,4 +98,10 @@ it("knows whether an amount still is what was counted", async () => {
   expect(await item()).toMatchObject({ quantity: 705, sinceCount: -95 });
   await me("undo", { activity: "A-2" });
   expect(await item()).toMatchObject({ quantity: 800, sinceCount: 0 });
+  await ai("save_stock", { items: [{ item: "I-1", use: 95 }] });
+  // Kept in another unit from now on, it is still the same amount that was used.
+  await ai("save_stock", { items: [{ item: "I-1", unit: "kg" }] });
+  expect(await item()).toMatchObject({ quantity: 0.705, unit: "kg", sinceCount: -0.095 });
+  await ai("save_stock", { items: [{ item: "I-1", use: 5, unit: "g" }] });
+  expect(await item()).toMatchObject({ quantity: 0.7, sinceCount: -0.1 });
 });
