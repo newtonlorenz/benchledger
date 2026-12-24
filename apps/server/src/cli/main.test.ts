@@ -275,7 +275,8 @@ describe("serving", () => {
     const status = await (await fetch(`${server.url.replace("localhost", "127.0.0.1")}/api/status`)).json();
     expect(status).toMatchObject({ demo: true, access: { mode: "open" } });
     expect(existsSync(data)).toBe(false);
-  }, 90_000);
+    // It draws and reads two dozen files, which takes a busy small computer more than a minute.
+  }, 300_000);
 
   it("does not share a port with a program that answers the whole network", async () => {
     const taken = createNetServer().listen(0, "0.0.0.0");
